@@ -9,7 +9,52 @@ description: Fuse character prompts and scene/environment prompts into one coher
 
 Combine a prepared character prompt and a prepared scene prompt into one unified Stable Diffusion prompt. The goal is not to redesign the character or rebuild the scene, but to make them feel like one coherent image through unified style, consistent camera perspective, clear placement, matching light, natural shadows, scale, occlusion, and compositing control.
 
+This skill also supports image-first fusion. The user may provide completed character images, completed scene images, optional reference images, and written requirements without prepared prompts. In that case, extract or derive the needed character and scene descriptions before building the final fusion prompt.
+
 Use `$stable-diffusion-image-prompter` first when the user provides raw images and no prompts have been extracted. Use `$image-explore` first when the character or scene itself needs major redesign, expansion, simplification, or originalization before fusion.
+
+## Input Routing Modes
+
+Choose the route from the user's inputs before asking clarifying questions.
+
+### Prompt-First Route
+
+Use this route when the user provides an existing positive prompt, negative prompt, character prompt, scene prompt, or fusion prompt.
+
+- Treat the supplied prompt as the primary source.
+- Improve, explore, or revise the existing prompt according to the user's latest requirements.
+- Use attached images as visual references, consistency checks, or source anchors only where the user says they matter.
+- Do not discard a supplied prompt and start from image extraction unless the user asks for a full rebuild.
+- If the user provides both a prompt and images, preserve the prompt's intended subject, scene, style authority, and composition unless the images or latest instructions explicitly override them.
+
+### Image-First Route
+
+Use this route when the user provides images but no usable character, scene, or fusion prompt.
+
+- Identify the image roles from the user's text first, such as scene source, character source, pose reference, lighting reference, realism reference, venue reference, or style reference.
+- If the user does not label images but the roles are obvious from ordering and context, state the inferred roles briefly and continue.
+- Use `$stable-diffusion-image-prompter` conceptually to extract image-derived character and scene descriptions before fusion.
+- If the user asks for realism changes, expression changes, outfit condition changes, scene expansion, venue accuracy, scale correction, restaging, or other substantial pre-fusion changes, use `$image-explore` conceptually to transform those source descriptions before returning to fusion.
+- Do not ask the user for prepared prompts when the provided images and written requirements are sufficient.
+
+### Mixed Input Route
+
+Use this route when the user provides both prompts and images.
+
+- Use the prompt as the editable draft and the images as grounding references.
+- Preserve prompt details that are not contradicted by the user's image instructions.
+- Use images to correct missing visual anchors, camera consistency, lighting, shadows, material behavior, pose, facial expression, venue details, and reference-specific constraints.
+- If a reference image is only meant for one purpose, extract only that purpose and block contamination from its identity, outfit, background, style, or unrelated details.
+
+### Reference Role Control
+
+Reference images are not automatically identity or style targets. Apply only the role assigned by the user.
+
+- Scene reference: extract venue type, layout, scale, props, crowd density, material, lighting, and spatial realism, without copying unrelated style if the user says not to.
+- Character reference: extract identity anchors, outfit, face, body type, expression, pose, or rendering only as requested.
+- Pose reference: extract posture, limb placement, body angle, motion, balance, and gesture, not face, outfit, or background.
+- Realism reference: extract skin texture, camera angle, lens feel, body scale, cloth behavior, or live-photography cues, not identity or costume.
+- Lighting reference: extract light direction, softness, contrast, shadow behavior, bounce light, rim light, and reflection behavior.
 
 ## Scope Boundaries
 
@@ -58,6 +103,10 @@ If placement is not specified but the user explicitly asks for a direct result, 
 
 If the user provides only images and no written placement or composition instruction, ask for placement and composition after style authority is selected. Do not infer placement solely from image order or skill selection.
 
+If the user provides images plus written requirements that clearly define style authority, character placement, crop, pose, scene relationship, or reference-image usage, do not ask for prepared prompts or repeat those decisions. Proceed through the image-first or mixed input route and produce the fusion prompt.
+
+If the user provides an existing prompt and asks for improvement, exploration, or a final version, do not ask for image extraction first. Revise the supplied prompt directly, using images only as supporting references unless the user says the prompt should be rebuilt from the images.
+
 If either the character source or scene source is missing, ask for the missing input before producing the final fusion prompt.
 
 ### Conflict Handling
@@ -84,27 +133,34 @@ Do not copy the reference person's face, identity, outfit, or background details
 ## Fusion Workflow
 
 1. Inspect inputs:
+   - Choose Prompt-First, Image-First, or Mixed Input Route.
    - Character prompt, negative prompt, or image-derived character description.
    - Scene prompt, negative prompt, or image-derived scene description.
    - Optional reference images or user constraints.
-2. Confirm Style Authority Choice when unclear.
-3. Confirm Placement And Composition Choice when unclear.
-4. Extract character anchors:
+2. If prompts are supplied, treat them as editable drafts and preserve their intent unless overridden.
+3. If only images are supplied, derive character and scene descriptions before fusion.
+4. If major pre-fusion changes are requested, conceptually transform the character or scene description before fusion.
+5. Confirm Style Authority Choice when unclear.
+6. Confirm Placement And Composition Choice when unclear.
+7. Extract character anchors:
    - Identity, face, hair, outfit, accessories, body type, pose, expression, style, color, rendering, and must-preserve traits.
-5. Extract scene anchors:
+8. Extract scene anchors:
    - Location, spatial layout, camera angle, perspective, foreground/midground/background, ground plane, scale cues, light sources, weather, materials, palette, and atmosphere.
-6. Check for meaningful conflicts:
+9. Extract reference-image guidance:
+   - Use only the role assigned to each reference image.
+   - Block identity, style, outfit, background, or motif contamination from unrelated reference details.
+10. Check for meaningful conflicts:
    - If conflicts exist and the user has not authorized the assistant to decide, report them and ask which source should take priority.
-7. Run fusion diagnosis:
+11. Run fusion diagnosis:
    - Detect style conflicts, camera conflicts, scale risks, lighting gaps, shadow needs, occlusion opportunities, and likely compositing failures.
-8. Decide unified style:
+12. Decide unified style:
    - Apply character-led, scene-led, or balanced style authority consistently across both character and scene.
-9. Build spatial integration:
+13. Build spatial integration:
    - Define character position, crop, scale, ground contact, depth layer, foreground overlap, and relation to scene anchors.
-10. Build lighting and shadow integration:
+14. Build lighting and shadow integration:
    - Infer light direction and intensity from the scene and selected composition.
    - Add matching character illumination, contact shadow, cast shadow, ambient occlusion, rim light, bounce light, and color spill when appropriate.
-11. Build final prompts:
+15. Build final prompts:
    - Positive prompt ordered from global image goal to character, scene, placement, lighting, shadow, camera, style, and quality.
    - Negative prompt ordered from fusion failures to quality failures and unwanted drift.
 
