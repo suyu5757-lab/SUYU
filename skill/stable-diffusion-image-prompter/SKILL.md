@@ -30,7 +30,7 @@ When the user provides multiple images, first decide whether they describe one r
 
 ## Workflow
 
-1. Inspect the image carefully before writing prompts.
+1. Inspect the image or image set carefully before writing prompts.
 2. Select the operating mode:
    - Ask "Use Character Model Mode or Scene Model Mode?" when the user's intent is ambiguous.
    - Use Character Model Mode when the user asks for a person, portrait, character, outfit, face, or full-body prompt.
@@ -110,7 +110,7 @@ Build the positive prompt from these blocks, in this order:
 11. Camera and depth: lens, focal length, aperture, bokeh, shallow depth of field, macro, wide angle, motion blur, or film grain when useful.
 12. Materials and render quality: skin shader, hair strands, fabric texture, metal reflections, subsurface scattering, global illumination, ambient occlusion, sharp focus, and high-detail finish.
 
-For portraits with multiple reference images of the same character, prioritize recurring traits across images over one-off scene details. If two backgrounds appear in the references, keep only the background requested by the user or provide clearly separated scene variants.
+For portraits with multiple images of the same character, prioritize recurring traits across images over one-off scene details. If two backgrounds appear in the images, keep only the background requested by the user or provide clearly separated scene variants.
 
 Do not let scenery and costume outvote the face. If the prompt is becoming long, keep facial identity, eye life, hairstyle, signature accessories, and outfit silhouette; shorten background props, generic quality words, and repeated material details first.
 
@@ -365,6 +365,9 @@ Composition: centered composition, shallow depth of field
 Style: cinematic photo, night street photography
 Lighting: neon light, rim light, reflections
 Color/mood: cool colors, rainy, moody
+Stable anchors: young woman, rainy night street, neon reflections
+Variable or optional details: exact storefront signs, background pedestrians, rain intensity
+Do not copy from references: none
 ```
 
 User: "Extract a scene reproduction prompt from this image."
@@ -389,4 +392,7 @@ Composition: wide environment view, deep one-point perspective
 Style: cinematic environment concept art
 Lighting: blue and magenta neon light, rainy reflections
 Color/mood: cool night palette, humid, moody
+Stable anchors: narrow alley, wet reflective pavement, neon-lit storefront depth
+Variable or optional details: exact sign shapes, cable placement, distant building silhouettes
+Do not copy from references: readable text, logos, people as main subjects
 ```
