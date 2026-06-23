@@ -16,6 +16,18 @@ This skill has two operating modes:
 
 Before generating prompts, ask the user which mode to use unless they have already clearly specified character/person/portrait reproduction or pure scene/environment/background reproduction.
 
+## Multi-Image Reproduction Logic
+
+When the user provides multiple images, first decide whether they describe one reproduction target or separate targets.
+
+- If the user says the images show the same character, same person, same outfit, same scene, same location, or the same target in different angles, states, expressions, poses, lighting, crops, or moments, treat them as one combined reproduction target.
+- For one combined target, prioritize stable features that appear repeatedly across the images. These recurring traits should become the main prompt anchors.
+- Treat details that appear in only one image as variable or optional unless the user says they must be preserved.
+- If one image is identified as the main image, use it as the primary source for composition, crop, pose, expression, and lighting. Use the other images to reinforce identity, outfit structure, material, and missing details.
+- If the images conflict and no main image is specified, preserve the recurring shared traits and ask a short question only when the conflict would materially change the prompt.
+- Do not assume every extra image is merely a reference image. A user may provide multiple state or angle images that all belong to the same reproduction target.
+- If the user explicitly says an image is only a reference, extract only the stated reference purpose and do not copy its unrelated identity, outfit, background, style, or scene details.
+
 ## Workflow
 
 1. Inspect the image carefully before writing prompts.
@@ -297,6 +309,9 @@ Composition: ...
 Style: ...
 Lighting: ...
 Color/mood: ...
+Stable anchors: ...
+Variable or optional details: ...
+Do not copy from references: ...
 
 **Optional parameter suggestions**
 Model/size/sampler/CFG: ...
