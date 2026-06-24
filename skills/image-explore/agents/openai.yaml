@@ -1,4 +1,0 @@
-interface:
-  display_name: "Image Explore"
-  short_description: "Create original character prompts from reference images"
-  default_prompt: "Use $image-explore to create an original character prompt from my reference image."
