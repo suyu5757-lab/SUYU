@@ -1,4 +1,0 @@
-interface:
-  display_name: "SD Image Prompter"
-  short_description: "Generate SD character or scene reproduction prompts from images"
-  default_prompt: "Use $stable-diffusion-image-prompter to generate character or scene reproduction prompts from my image."
