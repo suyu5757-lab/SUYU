@@ -1,0 +1,5 @@
+interface:
+  display_name: "Video Script Storyboard"
+  short_description: "Create visual scripts and storyboard tables"
+  default_prompt: "Use $video-script-storyboard to turn my AI video idea or script into a visual script, scene breakdown, and storyboard table."
+
