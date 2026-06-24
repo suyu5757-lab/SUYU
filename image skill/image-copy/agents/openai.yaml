@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image Copy"
+  short_description: "Generate SD character or scene reproduction prompts from images"
+  default_prompt: "Use $image-copy to generate character or scene reproduction prompts from my image."
