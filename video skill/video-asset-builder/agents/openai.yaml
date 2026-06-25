@@ -1,4 +1,4 @@
 interface:
   display_name: "Video Asset Builder"
-  short_description: "Plan AI video assets and design cards"
-  default_prompt: "Use $video-asset-builder to turn my script and storyboard into an AI video asset library, design card plan, and consistency checklist."
+  short_description: "Plan AI video assets, design cards, and image-skill routing"
+  default_prompt: "Use $video-asset-builder to turn my script and storyboard into an AI video asset library, design card plan, image-copy/image-explore/image-blending routing, and consistency checklist."

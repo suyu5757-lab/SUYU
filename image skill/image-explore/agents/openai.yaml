@@ -1,4 +1,4 @@
 interface:
   display_name: "Image Explore"
-  short_description: "Create original character prompts from reference images"
-  default_prompt: "Use $image-explore to create an original character prompt from my reference image."
+  short_description: "Transform SD character, item, or scene prompts into variants"
+  default_prompt: "Use $image-explore to transform my character, item, or scene reference into a new prompt concept."

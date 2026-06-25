@@ -1,6 +1,6 @@
 ---
 name: image-copy
-description: Generate Stable Diffusion positive and negative prompts from user-provided images, photos, screenshots, references, or visual descriptions. Use when the user sends an image and asks for prompt extraction, image-to-prompt, SD/SDXL prompts, positive prompts, negative prompts, tags, keyword extraction, style replication, character reproduction prompts, or scene reproduction prompts based on the image.
+description: Generate Stable Diffusion positive and negative prompts from user-provided images, photos, screenshots, references, or visual descriptions. Use when the user sends an image and asks for prompt extraction, image-to-prompt, SD/SDXL prompts, positive prompts, negative prompts, tags, keyword extraction, style replication, character reproduction prompts, item/object/product reproduction prompts, or scene reproduction prompts based on the image.
 ---
 
 # Image Copy
@@ -9,12 +9,19 @@ description: Generate Stable Diffusion positive and negative prompts from user-p
 
 Convert an image into practical Stable Diffusion prompts. Focus on reusable visual keywords, not a literal caption: subject or scene identity, composition, medium, style, lighting, camera cues, color, quality tags, and likely failure-prevention negative prompts.
 
-This skill has two operating modes:
+## Output Boundary
+
+This skill outputs prompts, keyword breakdowns, mode decisions, and parameter suggestions only. Do not generate, render, create, or edit image files unless the user explicitly asks for image generation or image editing in the same request.
+
+If the user provides an image, analyze it and return Stable Diffusion prompt text. Treat image generation as a downstream step outside this skill by default.
+
+This skill has three operating modes:
 
 - **Character Model Mode**: reproduce a person-centered reference image as a reusable character prompt.
+- **Item Model Mode**: reproduce an object, prop, product, artifact, vehicle, weapon, furniture piece, food item, package, or other item-centered reference as a reusable item prompt.
 - **Scene Model Mode**: reproduce an existing environment, background, or location as a reusable pure-scene prompt.
 
-Before generating prompts, ask the user which mode to use unless they have already clearly specified character/person/portrait reproduction or pure scene/environment/background reproduction.
+Before generating prompts, ask the user which mode to use unless they have already clearly specified character/person/portrait reproduction, item/object/product reproduction, or pure scene/environment/background reproduction.
 
 ## Multi-Image Reproduction Logic
 
@@ -32,11 +39,13 @@ When the user provides multiple images, first decide whether they describe one r
 
 1. Inspect the image or image set carefully before writing prompts.
 2. Select the operating mode:
-   - Ask "Use Character Model Mode or Scene Model Mode?" when the user's intent is ambiguous.
+   - Ask "Use Character Model Mode, Item Model Mode, or Scene Model Mode?" when the user's intent is ambiguous.
    - Use Character Model Mode when the user asks for a person, portrait, character, outfit, face, or full-body prompt.
+   - Use Item Model Mode when the user asks for an object, prop, product, artifact, vehicle, weapon, furniture, clothing item without a wearer, food, packaging, tool, collectible, or product-style prompt.
    - Use Scene Model Mode when the user asks for an environment, background, landscape, interior, architecture, city, room, location, or pure scene prompt.
 3. Identify the reproduction target:
    - In Character Model Mode, preserve the person's visual identity, outfit structure, pose, lighting, style, and composition.
+   - In Item Model Mode, preserve the item's silhouette, proportions, structure, materials, surface finish, functional details, markings, camera angle, scale cues, lighting, and presentation style.
    - In Scene Model Mode, preserve the original scene's spatial structure, viewpoint, foreground/midground/background layers, environment anchors, lighting, weather, materials, palette, and medium.
    - If the user wants inspiration rather than reproduction, keep the core aesthetic and omit incidental details.
    - If the user names a model or format, adapt wording for that target.
@@ -287,13 +296,120 @@ Negative: missing circular window, wrong window shape, city skyline, clear dry a
 
 For scenes, the negative prompt should prevent spatial drift, style drift, wrong time/weather, distorted geometry, clutter, and unwanted character focus.
 
+## Item Model Block
+
+Use this block for object, prop, product, artifact, vehicle, weapon, furniture, clothing item without a wearer, food, package, tool, collectible, or other item-centered reproduction. The goal is to preserve the item's usable visual identity rather than describe the whole image as a scene or character.
+
+Item reproduction is about shape, construction, material, finish, and presentation. The equivalent of character likeness is the combination of recognizable silhouette, proportions, functional parts, surface details, colorway, scale cues, and camera angle.
+
+### Item Reproduction Priority
+
+When generating prompts for item-centered images, prioritize these features in order:
+
+1. Item identity: object category, product type, prop role, artifact type, food type, furniture type, vehicle type, or tool type.
+2. Silhouette and proportions: overall outline, size relationship, thickness, height, width, curves, angularity, symmetry, and distinctive profile.
+3. Structural parts: handles, straps, hinges, buttons, lenses, wheels, blades, drawers, seams, panels, caps, fasteners, packaging flaps, or functional components.
+4. Materials and surface finish: metal, plastic, glass, ceramic, leather, fabric, wood, paper, liquid, frosting, stone, rubber, matte, glossy, translucent, weathered, polished, worn, or scratched.
+5. Colorway and markings: dominant colors, accents, patterns, labels, icons, symbols, decals, engraved details, stitching, trim, or printed areas.
+6. Condition and use state: new, used, aged, damaged, folded, open, closed, assembled, disassembled, filled, empty, powered on, wet, dusty, or partially transparent.
+7. Camera and presentation: product photo, catalog render, isolated object, tabletop shot, macro detail, orthographic view, three-quarter view, front view, side view, top-down view, scale reference, or turntable render.
+8. Lighting and background support: studio lighting, softbox reflections, shadow under object, simple surface, neutral backdrop, showroom context, or minimal environmental context.
+9. Medium and finish: photorealistic product photography, 3D product render, game prop concept art, anime item sheet, industrial design sketch, packaging mockup, or detailed illustration.
+
+If the prompt becomes too long, keep item identity, silhouette, key structural parts, material, colorway, camera angle, and scale. Shorten decorative background, generic quality words, and incidental reflections first.
+
+### Item Positive Prompt Blocks
+
+Build the positive prompt from these blocks, in this order:
+
+1. Item identity: main object category and whether it is an isolated item, product photo, prop sheet, or design render.
+2. Medium and style: photorealistic product photo, 3D render, game prop concept art, anime item sheet, industrial design render, packaging mockup, or illustration.
+3. Silhouette and proportions: overall shape, symmetry, profile, size, compactness, thickness, curve language, and distinctive outline.
+4. Structural details: functional parts, openings, panels, seams, straps, buttons, lenses, handles, wheels, blades, joints, hinges, fasteners, caps, labels, or packaging features.
+5. Materials and finish: visible material, surface state, reflectivity, transparency, texture, wear, scratches, stitching, grain, dents, gloss, or matte finish.
+6. Colorway and markings: main colors, accent colors, patterns, trim, decals, symbols, non-readable label areas, or engraved shapes.
+7. Condition and state: new, used, damaged, open, closed, folded, glowing, wet, dusty, full, empty, arranged, stacked, or partially assembled.
+8. Camera viewpoint and composition: front view, side view, top-down view, three-quarter view, macro close-up, centered composition, isolated on plain background, scale cues, or product turntable angle.
+9. Lighting and surface: soft studio light, rim light, controlled reflections, cast shadow, tabletop surface, neutral backdrop, clean product photography setup, or minimal context.
+10. Render quality: sharp focus, clean edges, accurate geometry, coherent scale, high material detail, realistic reflections, polished product render, or detailed prop design.
+
+### Item Reproduction Boundaries
+
+- Extract only what is visible or strongly implied by the reference.
+- Do not invent extra accessories, packaging, logos, readable text, brand names, mechanisms, damage, lights, or decorative motifs unless the user asks.
+- Do not turn an item into a character, mascot, full scene, or story event.
+- Preserve the original camera angle and crop when the user wants reproduction.
+- Treat hands, models, mannequins, shelves, rooms, or outdoor locations as context only unless the user asks to reproduce them.
+- For clothing or accessories on a person, use Character Model Mode if the wearer identity, pose, or full outfit matters. Use Item Model Mode only when the garment/accessory itself is the target.
+- For products with text or logos, describe text areas generically unless the user explicitly supplies text to reproduce. Avoid guessing brand identity.
+
+### Item Importance Ranking Algorithm
+
+Before writing an Item Model Mode prompt, rank item features by reproduction importance. Use the ranking to decide prompt order, weights, and matching negative prompts.
+
+Score each visible item feature from 0 to 2 in these categories:
+
+1. Object identity: Does this feature define what the item is?
+2. Silhouette control: Does this feature control the item's recognizable outline or proportions?
+3. Functional structure: Would the item stop reading correctly if this part disappeared or changed?
+4. Material/color anchor: Does this feature strongly define material, finish, colorway, or surface condition?
+5. Presentation anchor: Does this feature define camera angle, crop, scale, isolation, or product-photo readability?
+6. Fragility risk: Is the model likely to omit, replace, simplify, deform, or overdecorate this feature?
+
+Add the category scores and assign an importance tier:
+
+- `10-12`: Core item anchor. Put early in the prompt, use one strong weighted phrase, and add direct negative protection.
+- `7-9`: Major support anchor. Include clearly, use moderate weight if visually important or fragile, and add negative protection when omission would change the item.
+- `4-6`: Secondary item detail. Include without weight or with light weight only if it helps preserve material, condition, or function.
+- `1-3`: Incidental detail. Usually omit unless the user requests exhaustive extraction.
+- `0`: Do not include.
+
+After scoring, keep at most 1-3 core weighted item anchors and 2-5 major support anchors. Merge related details into one weighted phrase when possible, such as `(transparent glass perfume bottle with square silhouette and silver cap:1.45)`.
+
+### Item Weighting Rules
+
+Use weights only for item anchors that are easy for the model to omit, distort, or replace.
+
+- `1.45-1.55`: core item anchors scoring `10-12`, such as unusual silhouette, rare material, exact object type, distinctive handle shape, transparent body, foldable structure, or signature colorway.
+- `1.30-1.40`: major support anchors scoring `7-9`, such as brushed metal finish, visible stitching, rounded rectangular packaging, three-button control panel, modular compartments, or centered product-photo angle.
+- `1.15-1.25`: secondary item details scoring `4-6`, such as minor scratches, small trim color, subtle texture, soft reflection, tabletop shadow, or shallow depth of field.
+- No weight: generic quality tags, broad product-photo terms, ordinary lighting, and common background terms unless central to the reference.
+
+Prefer one weighted phrase for a major item anchor over many overlapping weights.
+
+### Item Negative Prompt Blocks
+
+For item-centered images, build the negative prompt from these blocks:
+
+1. Base quality failures: low quality, worst quality, blurry, out of focus, jpeg artifacts, noisy, oversaturated, overexposed.
+2. Image pollution: watermark, signature, readable text, fake logo, incorrect logo, captions, UI elements, unwanted borders.
+3. Object geometry failures: warped object, melted shape, broken silhouette, incorrect proportions, asymmetrical when not intended, duplicated parts, missing parts, floating parts, impossible mechanism.
+4. Item drift prevention: wrong object type, wrong material, wrong colorway, missing handle, missing strap, missing cap, missing label area, missing wheels, missing buttons, missing packaging, incorrect scale, overdecorated design, simplified design.
+5. Presentation failures: cluttered background, messy tabletop, cropped object, cut off item, wrong camera angle, wrong view, bad reflections, harsh glare, no contact shadow, floating object.
+6. Unwanted character or scene focus: person, hands, model wearing the item, face, full body, crowd, large room, landscape, busy environment, main character.
+
+Whenever a positive prompt uses a high-weight item anchor, add a matching negative prompt that prevents omission or substitution. Examples:
+
+```text
+Positive: (transparent glass perfume bottle with square silhouette and silver cap:1.45)
+Negative: plastic bottle, round bottle, missing silver cap, wrong bottle shape, readable brand text
+
+Positive: (weathered leather satchel with brass buckles and front flap:1.5)
+Negative: clean modern backpack, missing buckles, zipper-only bag, synthetic plastic material, wrong silhouette
+
+Positive: (compact white wireless earbud case with rounded clamshell shape:1.45)
+Negative: wired earphones, open box, sharp rectangular case, missing hinge, oversized case
+```
+
+For items, the negative prompt should prevent object-category drift, broken geometry, wrong materials, wrong camera view, unwanted readable branding, and accidental character or scene focus.
+
 ## Output Format
 
 When the user sends an image and the mode is clear, respond with this structure:
 
 ```markdown
 **Mode**
-Character Model Mode / Scene Model Mode
+Character Model Mode / Item Model Mode / Scene Model Mode
 
 **Positive prompt**
 [comma-separated positive prompt]
@@ -302,7 +418,7 @@ Character Model Mode / Scene Model Mode
 [comma-separated negative prompt]
 
 **Keyword breakdown**
-Identity target: character / scene
+Identity target: character / item / scene
 Primary anchors: ...
 Weighted anchors: ...
 Composition: ...
@@ -322,7 +438,7 @@ If the user asks for a shorter answer, provide only positive and negative prompt
 If the mode is ambiguous, ask a concise clarification before writing prompts:
 
 ```markdown
-请选择模式：人物模型板块，还是场景模型板块？
+请选择模式：人物模型板块、物品模型板块，还是场景模型板块？
 ```
 
 ## Default Negative Prompts
@@ -337,6 +453,12 @@ For Scene Model Mode, start from this base and adapt it to the image:
 
 ```text
 low quality, worst quality, blurry, out of focus, jpeg artifacts, watermark, signature, text, logo, messy composition, cluttered scene, flat background, no depth, bad perspective, warped perspective, distorted architecture, impossible geometry, inconsistent scale, floating objects, duplicated structures, random objects, inconsistent style, wrong location type, wrong time of day, wrong weather, wrong color palette, overdecorated, oversaturated, people, person, portrait, face focus, close-up character, main character, detailed human figure
+```
+
+For Item Model Mode, start from this base and adapt it to the image:
+
+```text
+low quality, worst quality, blurry, out of focus, jpeg artifacts, watermark, signature, readable text, fake logo, incorrect logo, warped object, melted shape, broken silhouette, incorrect proportions, duplicated parts, missing parts, floating parts, impossible mechanism, wrong object type, wrong material, wrong colorway, overdecorated design, simplified design, cluttered background, cropped object, cut off item, wrong camera angle, harsh glare, no contact shadow, people, person, hands, face, model wearing the item, busy environment
 ```
 
 For landscapes, products, architecture, abstract images, or pure scenes, remove anatomy-related negatives unless people or bodies are present and relevant.

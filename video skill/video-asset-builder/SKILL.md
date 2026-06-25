@@ -1,6 +1,6 @@
 ---
 name: video-asset-builder
-description: Build AI video asset libraries and design-card plans from an existing script, scene breakdown, storyboard outline, or storyboard table. Use after script or storyboard work to extract and validate characters, scenes, props, style references, Seedance packages, asset dependencies, naming rules, and consistency checklists before storyboard image generation.
+description: Build AI video asset libraries and design-card plans from an existing script, scene breakdown, storyboard outline, or storyboard table. Use after script or storyboard work to extract and validate characters, scenes, props/items, style references, Seedance packages, asset dependencies, image-copy/image-explore/image-blending routing, naming rules, and consistency checklists before storyboard image generation.
 ---
 
 # Video Asset Builder
@@ -8,6 +8,12 @@ description: Build AI video asset libraries and design-card plans from an existi
 ## Purpose
 
 Use this skill after the user already has a script, scene breakdown, or storyboard. Convert those documents into a complete AI video asset production plan.
+
+## Output Boundary
+
+This skill outputs asset plans, routing decisions, design-card specifications, prompt packs, reference packages, checklists, naming rules, and fusion test plans only. Do not generate, render, create, composite, or edit image files, storyboard images, design boards, or video clips unless the user explicitly asks for that production step in the same request.
+
+When the user asks for image-related output without a special request to generate images, provide prompts and production instructions only. Treat image generation, board assembly, storyboard image creation, and video creation as downstream follow-up steps by default.
 
 The skill should answer:
 
@@ -17,10 +23,10 @@ Which assets must be generated in advance?
 Which assets only need background description?
 Which design images are required for characters, scenes, props, costumes, expressions, and style?
 Which assets should use image-copy, image-explore, image-blending, text generation, or post-production?
-How should assets be named, checked, and prepared for storyboard image generation?
+How should assets be named, checked, and prepared as prompts or references for later storyboard image generation?
 ```
 
-Do not create final storyboard images, video clips, or editing projects unless the user explicitly asks for a follow-up. This skill owns asset planning, design-card specification, prompt-pack preparation, asset completeness checks, and final composite-board planning.
+Do not create final storyboard images, design-board images, video clips, or editing projects unless the user explicitly asks for that production step. This skill owns asset planning, design-card specification, prompt-pack preparation, asset completeness checks, and final composite-board planning.
 
 Important boundary: a final design board should not be generated as one large AI image for production use. Production boards should be assembled from independently generated, approved high-resolution assets. A one-shot AI-generated board may be used only as a rough visual mockup, not as the approved production asset source.
 
@@ -48,8 +54,8 @@ visible production resolution: plan around 720P unless the user confirms another
 Current UI reference:
 
 ```text
-available model shown in current UI: 即梦 Seedance 2.0 mini
-modes: 全能参考, 首尾帧, 智能多帧
+available model shown in current UI: Jimeng Seedance 2.0 mini
+modes: General reference, First-last frames, Smart multi-frame
 aspect ratios: 21:9, 16:9, 4:3, 1:1, 3:4, 9:16
 visible resolution option: 720P
 output count: 1-4
@@ -68,19 +74,19 @@ scene reference: location, spatial layout, lighting, atmosphere, camera angle
 style reference: medium, palette, texture, genre, rendering style
 motion reference: action rhythm, gesture, choreography, camera movement, special effect timing
 audio reference: music tempo, mood, sound effect, timbre, voice style
-first frame: starting composition for 首尾帧 or extension
-last frame: ending composition for 首尾帧
-multi-frame continuity: key visual beats for 智能多帧
+first frame: starting composition for First-last frames mode or extension
+last frame: ending composition for First-last frames mode
+multi-frame continuity: key visual beats for Smart multi-frame mode
 edit source: clip to be replaced, extended, deleted, or adjusted
 ```
 
 Use prompt mapping like:
 
 ```text
-@图片1 controls character identity and costume.
-@图片2 controls lighting and environment style.
-@视频1 controls camera movement and action rhythm.
-@音频1 controls music beat, sound design, or timbre.
+@Image1 controls character identity and costume.
+@Image2 controls lighting and environment style.
+@Video1 controls camera movement and action rhythm.
+@Audio1 controls music beat, sound design, or timbre.
 ```
 
 Do not upload many references without role labels. Conflicting references increase drift, identity mixing, and scene confusion.
@@ -88,9 +94,9 @@ Do not upload many references without role labels. Conflicting references increa
 Seedance 2.0 can use text, image, video, and audio as reference objects. Use @ mentions to bind each uploaded reference to a role:
 
 ```text
-@图片1: image reference, such as appearance, first frame, style, scene, object, or character identity
-@视频1: video reference, such as motion, camera movement, rhythm, or action logic
-@音频1: audio reference, such as music, sound design, voice tone, or timbre
+@Image1: image reference, such as appearance, first frame, style, scene, object, or character identity
+@Video1: video reference, such as motion, camera movement, rhythm, or action logic
+@Audio1: audio reference, such as music, sound design, voice tone, or timbre
 ```
 
 ### Seedance Asset Package Table
@@ -99,7 +105,7 @@ For each planned shot or shot group, add a Seedance reference package when gener
 
 ```text
 Shot or asset group:
-Seedance mode: 全能参考 / 首尾帧 / 智能多帧 / video extension / video editing
+Seedance mode: General reference / First-last frames / Smart multi-frame / video extension / video editing
 Duration target:
 Uploaded file count:
 Image references:
@@ -117,18 +123,18 @@ Fallback if references conflict:
 ### Entry Mode Asset Requirements
 
 ```text
-全能参考:
+General reference:
     use when combining text, image, video, and audio references freely
     write clearly whether each @ object is reference-only or an edit/source target
     avoid mixing multiple character, scene, video, and audio references without labels
 
-首尾帧:
+First-last frames:
     require approved first-frame and last-frame images
     record what should change between the frames and what must remain fixed
     clearly mark which image is the first frame and which image is the last frame
     motion videos may still be referenced when the prompt explains the role
 
-智能多帧:
+Smart multi-frame:
     select key frames that represent meaningful visual beats
     record frame order and intended timing
     describe the intended order, timing, and transition logic
@@ -147,12 +153,12 @@ video editing:
 When using many references, explicitly describe the role of each @ object.
 
 ```text
-@图片1 is the first frame.
-@视频1 controls the fighting motion.
-@音频1 controls music or sound mood.
-Extend @视频1 by 5s; choose 5s duration because it controls only the newly added part.
-Insert a new scene between @视频1 and @视频2, and describe the transition logic.
-Continue the action across @图片1, @图片2, @图片3 in order.
+@Image1 is the first frame.
+@Video1 controls the fighting motion.
+@Audio1 controls music or sound mood.
+Extend @Video1 by 5s; choose 5s duration because it controls only the newly added part.
+Insert a new scene between @Video1 and @Video2, and describe the transition logic.
+Continue the action across @Image1, @Image2, @Image3 in order.
 ```
 
 If the project uses many uploaded files, check whether every @ object is labeled clearly before prompt production.
@@ -239,7 +245,7 @@ Unless the user asks for a narrower result, output these sections:
 8. Scene-Environment Asset Module
 9. Prop Asset Module
 10. Style Asset Module
-11. Character-Scene Blending Test Plan
+11. Fusion Test Plan
 12. Asset Dependency Table
 13. Derived Asset and Substitution Rules
 14. Asset Completeness Gate
@@ -264,11 +270,11 @@ run character asset module for character-related assets
 run scene-environment asset module for scene and location assets
 run prop asset module for independent objects and key props
 run style asset module for style, palette, and material references
-plan character-scene blending tests
+plan fusion tests for character-scene, character-item, item-scene, and full character-item-scene use cases
 build dependency table
 define naming and version rules
 define acceptance checklist
-prepare for storyboard image generation
+prepare prompts and references for later storyboard image generation
 ```
 
 For A-level assets, insert these checkpoints before storyboard image generation:
@@ -339,6 +345,14 @@ else if the asset governs the look across multiple assets:
 ```
 
 Cross-listing is allowed only as a dependency note. For example, a guzheng hand-interaction image may appear in a character board as a character-action reference, while the guzheng itself remains an independent prop asset with its own prop board.
+
+Naming bridge: this skill uses the video-production term `Prop Asset Module`, while the image skills use the broader term `Item`. Treat prop assets, key objects, products, artifacts, weapons, vehicles, tools, food items, packages, and furniture as `Item` targets when routing to image skills.
+
+```text
+Prop Asset Module -> image-copy Item Model Mode for reference extraction
+Prop Asset Module -> image-explore Item Module for variants, productization, state changes, aging, or object originalization
+Prop interaction or placement -> image-blending Character-Item, Item-Scene, or Character-Item-Scene Full Fusion
+```
 
 Do not apply character-specific master-reference or same-character Soft Evolution rules to pure scene or prop assets.
 
@@ -463,34 +477,76 @@ For each asset, recommend the right generation route.
 
 ```text
 text generation: use when the asset is original and no reference exists
-image-copy: use when the user provides a reference image and wants reusable Stable Diffusion prompts that reproduce a character or pure scene
-image-explore: use when the user provides a reference but wants visual variation, redesign, evolution, or exploration rather than close reproduction
-image-blending: use when a character must be placed into a specific scene with coherent perspective, lighting, shadows, and contact with the environment
+image-copy: use when the user provides a reference image and wants reusable Stable Diffusion prompts that reproduce a character, item/prop, or pure scene
+image-explore: use when the user provides a character, item/prop, or scene reference but wants visual variation, redesign, evolution, productization, aging, restaging, or exploration rather than close reproduction
+image-blending: use when character-scene, character-item, item-scene, or full character-item-scene fusion must be planned with coherent perspective, lighting, scale, shadows, contact, and material interaction
 post-production composite: use for readable text, phone screens, signs, UI, subtitles, or elements that AI often renders incorrectly
 no pre-generation: use for C-level background assets
 ```
 
-Use `image-copy` specifically as a prompt-extraction route. It has two modes:
+Use `image-copy` specifically as a prompt-extraction route. It has three modes:
 
 ```text
 Character Model Mode: reference images centered on a person, face, outfit, portrait, or full-body character
+Item Model Mode: reference images centered on an object, prop, product, artifact, vehicle, weapon, furniture piece, food item, package, tool, or other independent item
 Scene Model Mode: pure environments, rooms, backgrounds, interiors, exteriors, landscapes, or architecture
 ```
 
-When the route is ambiguous between character and scene reproduction during planning, mark it as `image-copy mode pending: Character or Scene`. Ask a short clarification only if the user wants to immediately run prompt extraction.
+When the route is ambiguous between character, item, and scene reproduction during planning, mark it as `image-copy mode pending: Character / Item / Scene`. Ask a short clarification only if the user wants to immediately run prompt extraction.
 
-Do not use `image-copy` for character-scene fusion. Use `image-blending` for fusion planning.
+Use `image-explore` as the asset-variation route. It has three modules:
+
+```text
+Character Module: character variants, missing views, expressions, outfit states, pose studies, and originalized people
+Item Module: prop/item variants, productization, aging/damage, state changes, same-set objects, and object originalization
+Scene Module: scene adaptation, restaging, scale correction, expansion, same-world locations, and environment reimagining
+```
+
+Use `image-blending` as the fusion-planning route. It has four modules:
+
+```text
+Character-Scene Fusion: place a character into a scene
+Character-Item Fusion: make a character hold, wear, carry, use, lean on, sit on, display, or otherwise interact with an item
+Item-Scene Fusion: place a prop/item into a scene with correct scale, perspective, surface contact, lighting, and material interaction
+Character-Item-Scene Full Fusion: make a character interact with an item and integrate both into a scene
+```
+
+Do not use `image-copy` for fusion. Use `image-blending` for character-scene, character-item, item-scene, or full fusion planning.
 
 Do not use `image-copy` for loose redesign. Use `image-explore` for exploration and variants.
 
 If an auxiliary skill is referenced but not available in the current session, still record the recommended route and continue the asset plan. Do not block the asset-planning output only because a downstream image skill is unavailable.
+
+### Asset-Type Master Reference Lock Clause
+
+When producing prompt blocks from one or more master/reference images, always create an asset-type-specific master reference lock clause before the positive prompt. The clause must preserve the approved identity of the referenced asset while changing only the requested view, composition, angle, pose, state, action, placement, or environment detail.
+
+Do not use the same-character clause for non-character assets. Rewrite the lock clause according to the primary asset module:
+
+```text
+Character Asset Module:
+Strictly reference the master image for the character identity, face shape, hairstyle, hair accessories, costume colors, costume structure, and temperament. Change only the composition, angle, action, expression, or pose required by this prompt. Do not use the background or environment from the master image unless explicitly requested. Keep the same character.
+
+Prop Asset Module / Item:
+Strictly reference the master image or reference set for the item identity, overall silhouette, structural proportions, material, color, texture, decorative details, functional parts, and style temperament. Change only the composition, angle, view, state, or placement required by this prompt. Do not change the item design, do not add decorations or parts that are not present in the master reference, and do not use unnecessary background or environment from the master image. Keep the same item.
+
+Scene-Environment Asset Module:
+Strictly reference the master image or reference set for the environment identity, spatial layout, architectural structure, fixed furnishings, materials, colors, lighting direction, and overall atmosphere. Change only the composition, angle, camera position, time state, or local area required by this prompt. Do not change the core spatial structure, and do not add conflicting architecture, furniture, signage, or scene elements. Keep the same environment.
+
+Style Asset Module:
+Strictly reference the master image or reference set for the overall visual style, medium texture, color system, lighting language, material texture, camera feeling, and emotional tone. Change only the subject, composition, or application scene required by this prompt. Do not introduce conflicting art styles, color palettes, materials, or time-period cues. Keep the same style system.
+```
+
+For mixed assets or fusion prompt packs, combine only the relevant lock clauses and label the role of each reference image. Example: one clause preserves the character identity, another preserves the prop identity, and another preserves the scene layout. Keep the clauses concise enough that they guide generation instead of overwhelming the prompt.
+
+The `Reference requirement` field must state which reference images control identity, structure, layout, material, style, lighting, or camera angle. The `Positive prompt` must begin with the asset-type lock clause, followed by the actual generation request.
 
 ### Same-Character Master Reference Clause
 
 When producing prompt blocks for same-character assets, place this fixed reference instruction before the positive prompt when a master reference image is used:
 
 ```text
-请严格参考这张母版图的人物身份、脸型、发型、发饰、服装颜色、服装结构和气质。只改变本次提示词要求的构图/角度/动作。不要采用母版图中的背景或环境。保持同一人物。
+Strictly reference the master image for the character identity, face shape, hairstyle, hair accessories, costume colors, costume structure, and temperament. Change only the composition, angle, or action required by this prompt. Do not use the background or environment from the master image unless explicitly requested. Keep the same character.
 ```
 
 For same-character prompt packs, keep this as the shared identity lock instead of repeating long per-asset Generation notes or Acceptance notes. Only add notes when the asset has a special risk that is not already covered by the prompt.
@@ -951,11 +1007,13 @@ Style should be planned before final character, scene, and prop design images.
 
 Color palettes for A-level characters, scenes, or props are controlled reference assets. They should be extracted from approved production assets or created as independent controlled palette/material references. Do not use a randomly generated reinterpretation as an A-level approved palette, and do not let a palette override approved asset colors.
 
-## Character-Scene Blending Test Plan
+## Fusion Test Plan
 
-For each main character in each major scene, plan 1-2 blending test images when useful.
+Plan 1-2 fusion test images when a later storyboard shot depends on believable integration between independently generated assets.
 
-Use this when:
+### Character-Scene Tests
+
+Use Character-Scene Fusion tests when:
 
 ```text
 the character appears repeatedly in the scene
@@ -965,18 +1023,59 @@ the character might look pasted on
 the character scale matters
 ```
 
-Route these to `image-blending` when the user wants prompt fusion or scene-placement guidance.
+### Character-Item Tests
+
+Use Character-Item Fusion tests when:
+
+```text
+the character holds, wears, carries, uses, leans on, sits on, or presents a key prop
+hand grip, finger wrapping, straps, pressure, or attachment must look plausible
+the item scale relative to hand, head, torso, or full body matters
+the item has reflective, glowing, transparent, wet, dusty, or fragile material behavior
+the prop interaction appears in close-up or repeats across shots
+```
+
+### Item-Scene Tests
+
+Use Item-Scene Fusion tests when:
+
+```text
+a key prop must sit on a table, floor, shelf, wall, display case, road, water, snow, sand, or other visible surface
+the item must match scene perspective, scale, light, reflections, weathering, dust, or surface contact
+a product, package, weapon, vehicle, furniture piece, or plot object must belong naturally in a location
+the scene needs a prop placement reference before storyboard image generation
+```
+
+### Character-Item-Scene Full Fusion Tests
+
+Use Full Fusion tests when:
+
+```text
+the shot requires character identity, item identity, and scene identity at the same time
+the character interacts with the item while standing, sitting, walking, or acting inside a specific scene
+the scale chain matters: item-to-character, character-to-scene, and item-to-scene
+the lighting chain matters: scene light affects both character and item, and item material or glow may affect the character
+the final storyboard shot is likely to fail if character, item, and scene are generated independently
+```
+
+Route all fusion tests to `image-blending` when the user wants prompt fusion or placement guidance. Select the correct `image-blending` module instead of defaulting every test to Character-Scene Fusion.
 
 Check:
 
 ```text
 perspective
 character scale
+item scale
+scale chain across character, item, and scene
 light direction
 contact shadows
+hand/item contact
+item/surface contact
+material interaction and reflections
 color harmony
 costume visibility
-whether the character feels integrated instead of pasted on
+item visibility
+whether the character, item, or combined subject feels integrated instead of pasted on
 ```
 
 ## Asset Dependency Table
@@ -999,7 +1098,7 @@ Fear close-up | C001 face detail, C001 expression sheet | preserve identity and 
 
 ## Asset Completeness Gate
 
-Before assembling final composite boards or preparing storyboard image generation, compare the required asset list against the available files or approved images.
+Before assembling final composite boards or preparing prompts for storyboard image generation, compare the required asset list against the available files or approved images.
 
 If required A-level assets are missing, stop and report the missing items instead of composing or proceeding.
 
@@ -1047,8 +1146,11 @@ Style:
 STYLE001_moodboard_v01
 STYLE001_color_light_v01
 
-Blending tests:
+Fusion tests:
 BLEND_C001_S001_main_v01
+BLEND_C001_P001_hold_v01
+BLEND_P001_S001_table_v01
+BLEND_C001_P001_S001_full_v01
 ```
 
 If a generated image is rejected, do not overwrite the version. Increment the version number.
@@ -1140,7 +1242,7 @@ character placement or action-space reference
 prop placement reference
 ```
 
-Character placement reference may use neutral silhouettes or approved character placement tests, but must not redesign character identity inside the scene board.
+Character placement references may use neutral silhouettes or approved character placement tests, but must not redesign character identity inside the scene board. Prop placement references may use approved prop assets or neutral block-in objects, but must not redesign the prop inside the scene board.
 
 Different scenes should receive separate scene boards. Do not combine unrelated scenes into one board.
 
@@ -1230,7 +1332,7 @@ Important rules:
 3. Do not mix unrelated scenes.
 4. Keep all camera-angle views and layout references clear enough to inspect.
 5. Do not add new architecture, props, weather, characters, readable signs, logos, or UI elements.
-6. Character placement references may use neutral silhouettes or approved character placement tests only. Do not redesign character identity inside the scene board.
+6. Character placement references may use neutral silhouettes or approved character placement tests only; prop placement references may use approved prop assets or neutral block-in objects only. Do not redesign character identity or prop identity inside the scene board.
 7. Add clean module titles only. Avoid unreadable AI text.
 
 Suggested layout:
@@ -1323,11 +1425,14 @@ forbidden styles are absent
 
 ```text
 character scale fits the scene
+item scale fits the character and/or scene
 perspective matches
 light direction matches
 contact shadows are plausible
+hand-item contact is plausible when relevant
+item-surface contact is plausible when relevant
 color grading feels unified
-character does not look pasted on
+character, item, or combined subject does not look pasted on
 ```
 
 ### Composite Board
@@ -1343,7 +1448,7 @@ each sub-image remains clear enough to inspect and reuse
 
 ## Next Step: Storyboard Image and Board Preparation
 
-Finish by stating what is ready for storyboard image generation:
+Finish by stating what is ready for later storyboard image generation:
 
 ```text
 approved style references
@@ -1367,6 +1472,29 @@ Keep the final recommendation practical. Prioritize assets that unlock the most 
 
 When the user confirms an asset plan and asks for generation prompts, provide one prompt block per asset.
 
+### Strict Format Contract
+
+When the user provides a required prompt format or asks for consistent prompt formatting, treat that format as the controlling output contract for the Prompt Production Pack.
+
+Follow the user's field names, field order, field count, separators, language requirements, and per-field content rules exactly. Do not add fields, remove fields, rename fields, merge fields, split fields, reorder fields, or add extra sections unless the user confirms the change. If a required field has no applicable content, write `N/A` or the user's specified empty-value marker.
+
+If the current content does not fit the existing template or the user's required format, do not silently change the format. Stop before producing the final prompt blocks and ask for a template revision. Explain:
+
+```text
+Template revision needed:
+Content that does not fit:
+Why the current fields cannot carry it:
+Recommended field changes:
+Revised complete template:
+User confirmation needed:
+```
+
+After proposing a revision, wait for user confirmation before using the revised template. Until the user confirms, do not output prompt blocks in the modified format.
+
+If the prompt block uses master/reference images, apply the `Asset-Type Master Reference Lock Clause` first. The `Reference requirement` field must contain the relevant asset-type lock clause and reference-role mapping, and the `Positive prompt` must begin with that lock clause before the generation request.
+
+For image prompt blocks, the `Size` field must use explicit pixel dimensions only, not aspect-ratio labels. Write values such as `1024x1024 px`, `1536x2048 px`, `2048x1536 px`, or `1920x1080 px`. Do not write `1:1`, `4:5`, `16:9`, or similar ratio-only recommendations in the `Size` field. If an aspect ratio matters, choose a matching pixel size and mention the reason in `Generation notes`.
+
 Use this format:
 
 ```text
@@ -1383,8 +1511,21 @@ Acceptance notes:
 
 For same-character A-level assets, require the approved master reference and include stable identity inheritance in the positive prompt.
 
-Same-character prompt packs should use image-copy anchors plus image-explore Soft Evolution only.
+Same-character prompt packs should use image-copy Character Model Mode anchors plus image-explore Character Module Soft Evolution only.
 
-For A-level scenes and props, provide independent prompts for the required views and details. For B/C-level derived assets, clearly mark them as derived and include the source image requirement.
+For A-level scenes, provide independent prompts for the required views and details using image-copy Scene Model Mode for reference extraction and image-explore Scene Module for controlled scene variants.
+
+For A-level props/key objects, provide independent prompts for the required views, states, material details, and close-ups using image-copy Item Model Mode for reference extraction and image-explore Item Module for controlled prop variants, productization, aging, state changes, or same-set item generation.
+
+For interaction or placement prompt packs, route to image-blending:
+
+```text
+Character-Scene Fusion: character in location, scene placement, lighting, and scale tests
+Character-Item Fusion: holding, wearing, carrying, using, leaning on, sitting on, or presenting a prop
+Item-Scene Fusion: prop placed in scene, tabletop/floor/shelf/display placement, environmental belonging
+Character-Item-Scene Full Fusion: character interacting with prop inside a specific scene
+```
+
+For B/C-level derived assets, clearly mark them as derived and include the source image requirement.
 
 
