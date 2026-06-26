@@ -122,7 +122,7 @@ A-level examples:
 - key Seedance references
 - fusion tests needed for believable shots
 
-B-level assets need at least a clear reference or concise visual spec. Derived crops are allowed only when clarity and resolution is sufficient and the asset is not a core identity anchor.
+B-level assets need at least a clear reference or concise visual spec. Derived crops are allowed only when clarity and resolution are sufficient and the asset is not a core identity anchor.
 
 C-level assets are prompt-only background or mood details. Do not pre-generate them unless they later become visible or important.
 
