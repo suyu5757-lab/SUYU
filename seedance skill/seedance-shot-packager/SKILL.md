@@ -434,3 +434,4 @@ If blocked, state which missing asset should return to `video-asset-regulator`.
 ## Acceptance Checklist
 
 A package is acceptable when mode matches the action, duration is 4-15s, upload counts are within limits, every file has a declared role, A-level references are approved and non-conflicting, overview boards are not primary visual references, time beats are clear, camera motion is controlled, audio plan is clear when needed, and risks/fallbacks are stated.
+

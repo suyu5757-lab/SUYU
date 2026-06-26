@@ -300,3 +300,4 @@ User confirmation needed:
 ## Acceptance Checklist
 
 A scene asset is acceptable when it matches the story and shot purpose, has understandable space, stable anchors, usable camera angle, matching lighting and mood, enough action space, plausible character/item placement, no unwanted people/text/logos/modern objects, and can support fusion or Seedance packaging.
+

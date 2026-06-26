@@ -1,4 +1,4 @@
-interface:
+﻿interface:
   display_name: "Video Scene Asset Builder"
   short_description: "Evaluate video scene triads and angles"
   default_prompt: "Use $video-scene-asset-builder to evaluate my scene master image, top-down layout, and 3x3 camera grid, then classify what can be used, what needs revision, and what should be routed to image-copy, image-explore, or image-blending."

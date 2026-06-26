@@ -59,7 +59,7 @@ If no storyboard handoff exists, recommend using `video-script-storyboard` first
 
 ## Required Output Structure
 
-Use this structure unless the user asks for a narrower result:
+Use this default structure unless the user asks for a narrower result:
 
 ```text
 1. Input Recognition
@@ -230,3 +230,4 @@ Downstream skills may define more specific names, but must not conflict with the
 ## Next Step Recommendation
 
 Finish each run with the smallest practical next step: one downstream task, one missing asset group, or one shot group ready for packaging.
+
