@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video Asset Regulator"
+  short_description: "Audit, classify, route, and track AI video production assets"
+  default_prompt: "Use $video-asset-regulator to read my storyboard handoff and current assets, identify missing character/scene/prop/style assets, classify priorities, route work to the right downstream skills, and summarize what to build next."
