@@ -1,6 +1,6 @@
 ---
 name: image-copy
-description: Generate OpenAI image prompt packs and reusable visual descriptions from user-provided images, photos, screenshots, references, or visual descriptions. Use when the user sends an image and asks for prompt extraction, image-to-prompt, GPT Image/OpenAI image prompts, keyword extraction, style replication, character reproduction prompts, item/object/product reproduction prompts, or scene reproduction prompts based on the image. Character Model Mode outputs OpenAI natural-language prompt packs, not Stable Diffusion positive/negative prompts.
+description: Generate OpenAI image prompt packs and reusable visual descriptions from user-provided images, photos, screenshots, references, or visual descriptions. Use when the user sends an image and asks for prompt extraction, image-to-prompt, GPT Image/OpenAI image prompts, keyword extraction, style replication, character reproduction prompts, item/object/product reproduction prompts, or scene reproduction prompts based on the image. Character, Item, and Scene modes all output OpenAI natural-language prompt packs.
 ---
 
 # Image Copy
@@ -18,8 +18,8 @@ If the user provides an image, analyze it and return prompt text or a prompt pac
 This skill has three operating modes:
 
 - **Character Model Mode**: reproduce a person-centered reference image as an OpenAI Image Prompt Pack with explicit reference roles and identity locks.
-- **Item Model Mode**: reproduce an object, prop, product, artifact, vehicle, weapon, furniture piece, food item, package, or other item-centered reference as a reusable item prompt.
-- **Scene Model Mode**: reproduce an existing environment, background, or location as a reusable pure-scene prompt.
+- **Item Model Mode**: reproduce an object, prop, product, artifact, vehicle, weapon, furniture piece, food item, package, or other item-centered reference as an OpenAI Item Prompt Pack.
+- **Scene Model Mode**: reproduce an existing environment, background, or location as an OpenAI Scene Prompt Pack.
 
 Before generating prompts, ask the user which mode to use unless they have already clearly specified character/person/portrait reproduction, item/object/product reproduction, or pure scene/environment/background reproduction.
 
@@ -48,9 +48,9 @@ When the user provides multiple images, first decide whether they describe one r
    - In Item Model Mode, preserve the item's silhouette, proportions, structure, materials, surface finish, functional details, markings, camera angle, scale cues, lighting, and presentation style.
    - In Scene Model Mode, preserve the original scene's spatial structure, viewpoint, foreground/midground/background layers, environment anchors, lighting, weather, materials, palette, and medium.
    - If the user wants inspiration rather than reproduction, keep the core aesthetic and omit incidental details.
-   - If the user names a model or format, adapt wording for that target.
-4. For Character Model Mode, produce an OpenAI Image Prompt Pack with reference roles, identity locks, and Must avoid constraints.
-5. For Item Model Mode or Scene Model Mode, produce the mode-appropriate prompt format requested by the user.
+   - If the user names an older or external prompt format, treat that wording as source material and convert the result into the OpenAI prompt pack contract.
+4. Produce the mode-appropriate OpenAI prompt pack with reference roles, identity locks, and Must avoid constraints.
+5. Do not output paired legacy prompt formats or model-parameter recipes.
 
 ## Image Analysis Checklist
 
@@ -71,23 +71,22 @@ Do not claim identity, private information, exact location, brand, artist, or co
 ## Prompt Writing Rules
 
 - Put the most important subject and composition terms first.
-- Use concise comma-separated phrases instead of full prose.
+- Use concise natural language fields instead of tag stacks.
 - Avoid contradictory terms unless the user explicitly wants a hybrid style.
-- Preserve user language preference. If the user writes Chinese, answer in Chinese while keeping useful SD tags in English where appropriate.
-- For SDXL, use natural descriptive phrases with fewer generic quality boosters.
-- For Character Model Mode, do not use tag-only keywords, numeric weights, or SD-only parameters.
-- For non-character legacy workflows, follow the user's requested format.
+- Preserve user language preference. If the user writes Chinese, answer in Chinese while keeping prompt field intent clear.
+- Do not output model-specific parameters, numeric priority syntax, or paired legacy prompt formats.
+- If the user provides older prompt text, interpret it as source material and rewrite it as an OpenAI prompt pack.
 - Do not overload the prompt with every visible detail; prioritize terms that affect generation.
 
 ## Character Model Block
 
-Use this block for portraits, character references, fashion portraits, full-body person images, and any person-centered image. Character Model Mode now produces OpenAI image generation prompt packs, not Stable Diffusion prompts.
+Use this block for portraits, character references, fashion portraits, full-body person images, and any person-centered image. Character Model Mode produces OpenAI image generation prompt packs.
 
 ## Character Prompt Rules
 
 When the image is a portrait, character reference, fashion portrait, full-body person image, or any person-centered image, analyze it as a reusable character identity source for OpenAI image generation models such as GPT Image 2.
 
-The goal is to preserve reusable visual identity, outfit structure, pose, lighting, style, and reference roles in clear natural language. Do not output Stable Diffusion weights, LoRA tags, CFG, sampler, steps, checkpoint names, tag-only comma stacks, or a `Positive prompt` / `Negative prompt` pair for Character Model Mode.
+The goal is to preserve reusable visual identity, outfit structure, pose, lighting, style, and reference roles in clear natural language. Do not output model-specific parameter blocks, numeric priority syntax, tag stacks, or paired legacy prompt formats.
 
 For character reproduction, the face is the first identity check. If the face, eyes, and expression are weak, the whole image fails even when clothing and background are correct. Prioritize facial likeness and living expression before costume complexity or scene decoration.
 
@@ -159,7 +158,7 @@ Must avoid:
 Generation notes:
 ```
 
-Write the prompt pack as complete natural language. Keep each field concise but explicit enough for OpenAI image generation. Do not use numeric weights or SD syntax.
+Write the prompt pack as complete natural language. Keep each field concise but explicit enough for OpenAI image generation.
 
 ### Composition Control
 
@@ -174,7 +173,7 @@ When both face likeness and full costume matter, prefer a three-quarter or mediu
 
 ### Must Avoid Rules
 
-Use `Must avoid` instead of a Stable Diffusion negative prompt. It should block:
+Use `Must avoid` to block:
 
 - face identity drift, wrong age impression, wrong eye color, dead eyes, blank expression, doll-like face, or exaggerated smile when inappropriate
 - hairstyle or silhouette changes, missing hair accessories, wrong headwear, or random new ornaments
@@ -185,7 +184,7 @@ Use `Must avoid` instead of a Stable Diffusion negative prompt. It should block:
 For character images, the `Must avoid` field should prevent identity drift and reference contamination, not merely list generic quality problems.
 ## Scene Model Block
 
-Use this block for pure scene, environment, background, landscape, architecture, interior, city, room, location, or setting reproduction. The goal is to preserve the existing scene as a reusable Stable Diffusion scene prompt. Do not create a new scene, do not add major unseen story elements, and do not make people or characters the subject.
+Use this block for pure scene, environment, background, landscape, architecture, interior, city, room, location, or setting reproduction. The goal is to preserve the existing scene as an OpenAI Scene Prompt Pack. Do not create a new scene, do not add major unseen story elements, and do not make people or characters the subject.
 
 Scene reproduction is about preserving the scene's spatial identity. For scenes, the equivalent of character likeness is the combination of spatial layout, camera viewpoint, foreground/midground/background layers, environment anchors, lighting, weather, materials, color palette, and medium.
 
@@ -205,23 +204,6 @@ When generating prompts for scene-centered images, prioritize these features in 
 
 If the prompt becomes too long, keep spatial structure, viewpoint, layer relationships, environment anchors, lighting, weather, and palette. Shorten generic decoration, repeated material terms, and broad quality boosters first.
 
-### Scene Positive Prompt Blocks
-
-Build the positive prompt from these blocks, in this order:
-
-1. Scene identity: broad location type and whether the prompt is a pure environment/background.
-2. Medium and style: photo, cinematic environment concept art, anime background art, 3D render, game environment, architectural visualization, matte painting, or illustration.
-3. Spatial layout: open/enclosed space, depth direction, symmetry, vertical layers, road/path/room structure, major building or terrain placement.
-4. Camera viewpoint and composition: wide shot, establishing shot, aerial view, low angle, eye-level view, centered composition, leading lines, foreground framing, or deep perspective.
-5. Foreground layer: closest visible ground, objects, foliage, walls, furniture, rocks, water, rails, or framing elements.
-6. Midground layer: main scene anchors such as buildings, trees, gates, bridges, streets, ruins, cliffs, interiors, or machinery.
-7. Background layer: distant mountains, skyline, forest, horizon, sky, far buildings, clouds, fog, or vanishing point.
-8. Architecture, terrain, and fixed anchors: doors, windows, stairs, towers, arches, signs, roads, rivers, cliffs, trees, boulders, furniture, industrial structures, or other stable identifiers.
-9. Materials and surface state: texture, age, damage, moisture, reflections, moss, rust, dust, cracks, fabric, glass, stone, metal, wood, water, vegetation, or snow.
-10. Lighting, time, and weather: light source, time of day, atmosphere, weather, volumetric light, reflections, shadows, fog, rain, snow, smoke, dust, or haze.
-11. Color palette and mood: dominant colors, saturation, contrast, grading, emotional tone, and atmosphere.
-12. Render quality: detailed environment, coherent perspective, sharp focus, high detail, realistic textures, clean background art, global illumination, ambient occlusion, or polished render when appropriate.
-
 ### Scene Reproduction Boundaries
 
 - Extract only what is visible or strongly implied by the reference.
@@ -229,34 +211,15 @@ Build the positive prompt from these blocks, in this order:
 - Do not make the scene grander, more complex, more magical, more futuristic, or more decorated unless the reference already supports it or the user explicitly requests a variant.
 - Preserve the original crop and camera distance. If the reference is a wide establishing shot, keep it wide. If it is a small room corner, do not expand it into a full hall.
 - Preserve the original light direction, time of day, weather, palette, and medium when visible.
-- If people appear in the reference, include them only as optional scale cues such as `tiny distant silhouettes for scale` when they are important to the scene. Otherwise omit people from the positive prompt and block character focus in the negative prompt.
+- If people appear in the reference, include them only as optional scale cues such as `tiny distant silhouettes for scale` when they are important to the scene. Otherwise omit people and block character focus in `Must avoid`.
 - If text, logos, UI, or specific signage appear, describe them generically as signage, screen glow, poster shapes, or storefront signs unless the user explicitly asks to reproduce readable text.
 - Do not process character identity, face, expression, clothing, pose, or character-scene fusion in Scene Model Mode.
 
-### Scene Importance Ranking Algorithm
+### Scene Importance Ranking
 
-Before writing a Scene Model Mode prompt, rank scene features by reproduction importance. Use the ranking to decide prompt order, weights, and matching negative prompts.
+Before writing a Scene Model Mode prompt, rank scene features by reproduction importance. Use the ranking to decide prompt order and `Must avoid` protections.
 
-Score each visible scene feature from 0 to 2 in these categories:
-
-1. Spatial identity: Does this feature define the place or layout? Examples: central road, corridor depth, symmetrical courtyard, circular room, cliff edge, open plaza.
-2. Composition control: Does this feature control framing, camera distance, perspective, or crop? Examples: one-point perspective, wide establishing shot, low-angle view, foreground frame, aerial view.
-3. Recognition anchor: Would the scene become a different place if this feature changed or disappeared? Examples: tram tracks, red gate, giant window, bridge, tower, skyline, stairs, wet alley.
-4. Layer/depth role: Does this feature define foreground, midground, background, scale, or vanishing point? Examples: foreground puddles, midground buildings, distant mountains, receding tree rows.
-5. Atmosphere anchor: Does this feature strongly define time, weather, lighting, color, or surface state? Examples: rain reflections, morning fog, golden sunset, neon glow, snow cover, dust haze.
-6. Fragility risk: Is the model likely to omit, replace, distort, or overgeneralize this feature? Examples: rail tracks, exact window shape, architectural symmetry, puddle reflections, sparse minimal rooms.
-
-Add the category scores and assign an importance tier:
-
-- `10-12`: Core scene anchor. Put early in the prompt, use one strong weighted phrase, and add direct negative protection.
-- `7-9`: Major support anchor. Include clearly, use moderate weight if it is visually important or fragile, and add negative protection when omission would change the scene.
-- `4-6`: Secondary scene detail. Include without weight or with light weight only if it helps preserve material, mood, or depth.
-- `1-3`: Incidental detail. Usually omit unless the user requests exhaustive extraction or the detail clarifies scale.
-- `0`: Do not include.
-
-After scoring, keep at most 1-3 core weighted scene anchors and 2-5 major support anchors. Do not weight every layer, prop, or material. If many features score highly, merge related features into one weighted phrase, such as `(wet urban street with central tram tracks and deep one-point perspective:1.45)`.
-
-Use this priority when scores are tied:
+Prioritize:
 
 1. Spatial layout and camera perspective.
 2. Foreground/midground/background layer structure.
@@ -265,49 +228,53 @@ Use this priority when scores are tied:
 5. Color palette and mood.
 6. Small props, signs, furniture, vehicles, plants, and decoration.
 
-For every core weighted anchor, create a matching negative prompt that blocks its most likely failure mode. Examples: `missing tram tracks`, `dry pavement`, `flat background`, `wrong window shape`, `asymmetrical layout`, `missing foreground layer`, `wrong time of day`.
+Mark features as core, major support, secondary, or incidental. Include core and major support features clearly in the OpenAI Scene Prompt Pack. Omit incidental details unless the user requests exhaustive extraction or the detail clarifies scale.
 
-### Scene Weighting Rules
+### OpenAI Scene Prompt Pack Contract
 
-Use weights only for scene anchors that are easy for the model to omit or distort. Do not weight every object.
+For Scene Model Mode, respond with this structure:
 
-- `1.45-1.55`: core scene anchors scoring `10-12`, such as a central red gate, huge circular window, narrow flooded alley, spiral staircase, broken bridge, giant tree, central tram tracks, or distinctive skyline silhouette.
-- `1.30-1.40`: major support anchors scoring `7-9`, such as wet reflective pavement, moss-covered stone walls, symmetrical temple courtyard, blue neon signs, foggy mountain background, arched hallway, or one-point street perspective.
-- `1.15-1.25`: secondary scene details scoring `4-6`, such as warm lantern light, cracked plaster, low mist, autumn leaves, dust in the air, muted palette, or soft overcast light.
-- No weight: generic quality tags, broad medium terms, common weather, and ordinary camera terms unless they are central to the reference.
+```markdown
+**Mode**
+Scene Model Mode - OpenAI scene prompt pack
 
-Prefer one weighted phrase for a major scene anchor over several overlapping weights. For example, use `(narrow rain-soaked neon alley with deep perspective:1.45)` instead of weighting every sign, puddle, wall, and reflection separately.
+**Reference image roles**
+[Declare each image role and what it must not control]
 
-### Scene Negative Prompt Blocks
+**Scene identity extraction**
+Scene identity: ...
+Spatial layout and geography: ...
+Foreground / midground / background: ...
+Set dressing and fixed anchors: ...
+Materials and surface state: ...
+Lighting, weather, and atmosphere: ...
+Camera and composition: ...
+Stable anchors: ...
+Variable or optional details: ...
 
-For scene-centered images, build the negative prompt from these blocks:
-
-1. Base quality failures: low quality, worst quality, blurry, out of focus, jpeg artifacts, noisy, oversaturated, overexposed.
-2. Image pollution: watermark, signature, text, logo, captions, UI elements, unwanted borders.
-3. Composition failures: messy composition, cluttered scene, flat background, no depth, weak perspective, cropped environment, empty scene when the reference is detailed, overdecorated scene when the reference is simple.
-4. Perspective and geometry failures: bad perspective, warped perspective, distorted architecture, impossible geometry, inconsistent scale, floating objects, duplicated structures, melted buildings, broken horizon, tilted verticals when not intended.
-5. Scene drift prevention: wrong location type, wrong time of day, wrong weather, wrong color palette, missing main architecture, missing road/path, missing foreground layer, missing background layer, incorrect materials, modern elements in historical scene, fantasy elements in realistic scene, sci-fi elements in ordinary scene.
-6. Style inconsistency: inconsistent style, mixed media, cartoonish when photorealistic, photorealistic when anime background, plastic render, unfinished concept sketch when polished output is required.
-7. Unwanted character focus: people, person, portrait, face focus, close-up character, main character, detailed human figure, crowd, bad anatomy, bad hands, extra limbs when people are not requested.
-
-Whenever a positive prompt uses a high-weight scene anchor, add a matching negative prompt that prevents omission or substitution. Examples:
-
-```text
-Positive: (narrow rain-soaked neon alley with deep perspective:1.45)
-Negative: wide empty street, dry pavement, missing neon signs, flat background, no depth
-
-Positive: (symmetrical moss-covered stone temple courtyard:1.5)
-Negative: asymmetrical layout, clean new stone, missing courtyard, modern building, cluttered scene
-
-Positive: (large circular window overlooking a misty mountain valley:1.5)
-Negative: missing circular window, wrong window shape, city skyline, clear dry air, flat background
+**OpenAI Scene Prompt Pack**
+Prompt intent:
+Reference image roles:
+Scene identity lock:
+Spatial layout and geography:
+Foreground / midground / background:
+Set dressing and fixed anchors:
+Materials and surface state:
+Lighting, weather, and atmosphere:
+Camera and composition:
+Action and blocking zones:
+Prop placement zones:
+Background depth:
+Must preserve:
+Must avoid:
+Generation notes:
+Suggested size:
 ```
 
-For scenes, the negative prompt should prevent spatial drift, style drift, wrong time/weather, distorted geometry, clutter, and unwanted character focus.
-
+Write the prompt pack as complete natural language. Use `Must avoid` to prevent spatial drift, wrong time or weather, distorted geometry, clutter, unwanted character focus, readable text, logos, and style drift.
 ## Item Model Block
 
-Use this block for object, prop, product, artifact, vehicle, weapon, furniture, clothing item without a wearer, food, package, tool, collectible, or other item-centered reproduction. The goal is to preserve the item's usable visual identity rather than describe the whole image as a scene or character.
+Use this block for object, prop, product, artifact, vehicle, weapon, furniture, clothing item without a wearer, food, package, tool, collectible, or other item-centered reproduction. The goal is to preserve the item's usable visual identity as an OpenAI Item Prompt Pack rather than describe the whole image as a scene or character.
 
 Item reproduction is about shape, construction, material, finish, and presentation. The equivalent of character likeness is the combination of recognizable silhouette, proportions, functional parts, surface details, colorway, scale cues, and camera angle.
 
@@ -327,21 +294,6 @@ When generating prompts for item-centered images, prioritize these features in o
 
 If the prompt becomes too long, keep item identity, silhouette, key structural parts, material, colorway, camera angle, and scale. Shorten decorative background, generic quality words, and incidental reflections first.
 
-### Item Positive Prompt Blocks
-
-Build the positive prompt from these blocks, in this order:
-
-1. Item identity: main object category and whether it is an isolated item, product photo, prop sheet, or design render.
-2. Medium and style: photorealistic product photo, 3D render, game prop concept art, anime item sheet, industrial design render, packaging mockup, or illustration.
-3. Silhouette and proportions: overall shape, symmetry, profile, size, compactness, thickness, curve language, and distinctive outline.
-4. Structural details: functional parts, openings, panels, seams, straps, buttons, lenses, handles, wheels, blades, joints, hinges, fasteners, caps, labels, or packaging features.
-5. Materials and finish: visible material, surface state, reflectivity, transparency, texture, wear, scratches, stitching, grain, dents, gloss, or matte finish.
-6. Colorway and markings: main colors, accent colors, patterns, trim, decals, symbols, non-readable label areas, or engraved shapes.
-7. Condition and state: new, used, damaged, open, closed, folded, glowing, wet, dusty, full, empty, arranged, stacked, or partially assembled.
-8. Camera viewpoint and composition: front view, side view, top-down view, three-quarter view, macro close-up, centered composition, isolated on plain background, scale cues, or product turntable angle.
-9. Lighting and surface: soft studio light, rim light, controlled reflections, cast shadow, tabletop surface, neutral backdrop, clean product photography setup, or minimal context.
-10. Render quality: sharp focus, clean edges, accurate geometry, coherent scale, high material detail, realistic reflections, polished product render, or detailed prop design.
-
 ### Item Reproduction Boundaries
 
 - Extract only what is visible or strongly implied by the reference.
@@ -352,73 +304,73 @@ Build the positive prompt from these blocks, in this order:
 - For clothing or accessories on a person, use Character Model Mode if the wearer identity, pose, or full outfit matters. Use Item Model Mode only when the garment/accessory itself is the target.
 - For products with text or logos, describe text areas generically unless the user explicitly supplies text to reproduce. Avoid guessing brand identity.
 
-### Item Importance Ranking Algorithm
+### Item Importance Ranking
 
-Before writing an Item Model Mode prompt, rank item features by reproduction importance. Use the ranking to decide prompt order, weights, and matching negative prompts.
+Before writing an Item Model Mode prompt, rank item features by reproduction importance. Use the ranking to decide prompt order and `Must avoid` protections.
 
-Score each visible item feature from 0 to 2 in these categories:
+Prioritize:
 
-1. Object identity: Does this feature define what the item is?
-2. Silhouette control: Does this feature control the item's recognizable outline or proportions?
-3. Functional structure: Would the item stop reading correctly if this part disappeared or changed?
-4. Material/color anchor: Does this feature strongly define material, finish, colorway, or surface condition?
-5. Presentation anchor: Does this feature define camera angle, crop, scale, isolation, or product-photo readability?
-6. Fragility risk: Is the model likely to omit, replace, simplify, deform, or overdecorate this feature?
+1. Object identity and category.
+2. Silhouette and proportions.
+3. Functional structure.
+4. Materials, finish, colorway, and condition.
+5. Camera angle, crop, scale, and product readability.
+6. Fragile details that are likely to be omitted, simplified, deformed, or overdecorated.
 
-Add the category scores and assign an importance tier:
+Mark features as core, major support, secondary, or incidental. Include core and major support features clearly in the OpenAI Item Prompt Pack. Omit incidental details unless the user requests exhaustive extraction.
 
-- `10-12`: Core item anchor. Put early in the prompt, use one strong weighted phrase, and add direct negative protection.
-- `7-9`: Major support anchor. Include clearly, use moderate weight if visually important or fragile, and add negative protection when omission would change the item.
-- `4-6`: Secondary item detail. Include without weight or with light weight only if it helps preserve material, condition, or function.
-- `1-3`: Incidental detail. Usually omit unless the user requests exhaustive extraction.
-- `0`: Do not include.
+### OpenAI Item Prompt Pack Contract
 
-After scoring, keep at most 1-3 core weighted item anchors and 2-5 major support anchors. Merge related details into one weighted phrase when possible, such as `(transparent glass perfume bottle with square silhouette and silver cap:1.45)`.
+For Item Model Mode, respond with this structure:
 
-### Item Weighting Rules
+```markdown
+**Mode**
+Item Model Mode - OpenAI item prompt pack
 
-Use weights only for item anchors that are easy for the model to omit, distort, or replace.
+**Reference image roles**
+[Declare each image role and what it must not control]
 
-- `1.45-1.55`: core item anchors scoring `10-12`, such as unusual silhouette, rare material, exact object type, distinctive handle shape, transparent body, foldable structure, or signature colorway.
-- `1.30-1.40`: major support anchors scoring `7-9`, such as brushed metal finish, visible stitching, rounded rectangular packaging, three-button control panel, modular compartments, or centered product-photo angle.
-- `1.15-1.25`: secondary item details scoring `4-6`, such as minor scratches, small trim color, subtle texture, soft reflection, tabletop shadow, or shallow depth of field.
-- No weight: generic quality tags, broad product-photo terms, ordinary lighting, and common background terms unless central to the reference.
+**Item identity extraction**
+Item identity: ...
+Silhouette and proportions: ...
+Structure and functional details: ...
+Materials and surface finish: ...
+Color, markings, and label policy: ...
+Condition or state: ...
+Scale and presentation: ...
+Camera and composition: ...
+Stable anchors: ...
+Variable or optional details: ...
 
-Prefer one weighted phrase for a major item anchor over many overlapping weights.
-
-### Item Negative Prompt Blocks
-
-For item-centered images, build the negative prompt from these blocks:
-
-1. Base quality failures: low quality, worst quality, blurry, out of focus, jpeg artifacts, noisy, oversaturated, overexposed.
-2. Image pollution: watermark, signature, readable text, fake logo, incorrect logo, captions, UI elements, unwanted borders.
-3. Object geometry failures: warped object, melted shape, broken silhouette, incorrect proportions, asymmetrical when not intended, duplicated parts, missing parts, floating parts, impossible mechanism.
-4. Item drift prevention: wrong object type, wrong material, wrong colorway, missing handle, missing strap, missing cap, missing label area, missing wheels, missing buttons, missing packaging, incorrect scale, overdecorated design, simplified design.
-5. Presentation failures: cluttered background, messy tabletop, cropped object, cut off item, wrong camera angle, wrong view, bad reflections, harsh glare, no contact shadow, floating object.
-6. Unwanted character or scene focus: person, hands, model wearing the item, face, full body, crowd, large room, landscape, busy environment, main character.
-
-Whenever a positive prompt uses a high-weight item anchor, add a matching negative prompt that prevents omission or substitution. Examples:
-
-```text
-Positive: (transparent glass perfume bottle with square silhouette and silver cap:1.45)
-Negative: plastic bottle, round bottle, missing silver cap, wrong bottle shape, readable brand text
-
-Positive: (weathered leather satchel with brass buckles and front flap:1.5)
-Negative: clean modern backpack, missing buckles, zipper-only bag, synthetic plastic material, wrong silhouette
-
-Positive: (compact white wireless earbud case with rounded clamshell shape:1.45)
-Negative: wired earphones, open box, sharp rectangular case, missing hinge, oversized case
+**OpenAI Item Prompt Pack**
+Prompt intent:
+Reference image roles:
+Item identity lock:
+Silhouette and proportions:
+Structure and functional details:
+Materials and surface finish:
+Color, markings, and label policy:
+Condition or state:
+Scale and presentation:
+Composition and camera:
+Lighting and rendering style:
+Background:
+Must preserve:
+Must avoid:
+Generation notes:
+Suggested size:
 ```
 
-For items, the negative prompt should prevent object-category drift, broken geometry, wrong materials, wrong camera view, unwanted readable branding, and accidental character or scene focus.
-
+Write the prompt pack as complete natural language. Use `Must avoid` to prevent object-category drift, broken geometry, wrong materials, wrong camera view, unwanted readable branding, accidental character focus, and scene takeover.
 ## Output Format
 
-When the user sends an image and the mode is clear, choose the format by mode.
+When the user sends an image and the mode is clear, choose the OpenAI prompt pack contract for that mode.
 
-For Character Model Mode, use the OpenAI prompt pack structure defined in the Character Model Block. Do not output `Positive prompt`, `Negative prompt`, CFG, sampler, SD weights, or tag-only comma stacks for character tasks.
+- Character Model Mode uses the OpenAI prompt pack structure defined in the Character Model Block.
+- Item Model Mode uses the OpenAI item prompt pack structure defined in the Item Model Block.
+- Scene Model Mode uses the OpenAI scene prompt pack structure defined in the Scene Model Block.
 
-For Item Model Mode and Scene Model Mode, use the existing item/scene prompt structure unless the user asks for OpenAI-only output.
+Do not output paired legacy prompt formats, model-parameter recipes, tag stacks, or numeric priority syntax. If the user asks for an older prompt format, explain briefly that this skill now maintains OpenAI prompt packs only, then provide the OpenAI prompt pack.
 
 If the mode is ambiguous, ask a concise clarification before writing prompts:
 
@@ -428,10 +380,11 @@ Choose a mode: Character Model Mode, Item Model Mode, or Scene Model Mode?
 
 ## Default Avoidance Guidance
 
-For Character Model Mode, do not use a Stable Diffusion negative prompt. Write a `Must avoid` field that blocks identity drift, reference contamination, crop failures, expression failures, costume simplification, unwanted text/logos, duplicated characters, and unrelated background transfer.
+For every mode, write a `Must avoid` field that blocks the likely failure modes for that target:
 
-For Scene Model Mode and Item Model Mode, keep mode-appropriate failure prevention. If the user asks for OpenAI-only output, express those failures as natural-language `Must avoid` constraints instead of SD negative prompt syntax.
-
+- Character: identity drift, reference contamination, crop failures, expression failures, costume simplification, unwanted text/logos, duplicated characters, and unrelated background transfer.
+- Scene: spatial drift, wrong camera viewpoint, wrong time or weather, distorted geometry, clutter, unwanted character focus, readable text, logos, and style drift.
+- Item: object-category drift, broken geometry, wrong materials, wrong camera view, unwanted readable branding, accidental character focus, and scene takeover.
 ## Examples
 
 User: "Extract an OpenAI image prompt pack from this portrait."

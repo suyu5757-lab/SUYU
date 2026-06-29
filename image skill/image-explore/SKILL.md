@@ -7,7 +7,7 @@ description: Transform existing character, item, or scene prompts into new usabl
 
 ## Overview
 
-Transform an existing image-derived prompt, character prompt, item prompt, scene prompt, or visual concept into a new visual prompt concept. Character Module outputs OpenAI image generation prompt packs by default.
+Transform an existing image-derived prompt, character prompt, item prompt, scene prompt, or visual concept into a new visual prompt concept. All modules output OpenAI image generation prompt packs by default.
 
 ## Output Boundary
 
@@ -52,7 +52,7 @@ Before generating the final prompt, choose the correct module:
 
 Use Character Module when the user asks to modify, redesign, originalize, evolve, extend, or create a person, character, portrait, outfit, face, body, pose, or character identity.
 
-Character Module now produces OpenAI image generation prompt packs, not Stable Diffusion prompts. Do not output SD weights, LoRA tags, CFG, sampler, steps, checkpoint names, tag-only comma stacks, or a `Positive prompt` / `Negative prompt` pair for character work unless the user explicitly asks for a separate legacy SD version.
+Character Module produces OpenAI image generation prompt packs only. Do not output model-specific parameter blocks, numeric priority syntax, tag stacks, or paired legacy prompt formats.
 
 ### Required Character Mode Choice
 
@@ -166,7 +166,7 @@ Scene/context: ...
 3. ...
 ```
 
-If the user asks for a shorter answer, provide only the selected mode and the OpenAI Image Prompt Pack. Do not provide Stable Diffusion parameters.
+If the user asks for a shorter answer, provide only the selected mode and the OpenAI Image Prompt Pack.
 ## Item Module
 
 ### Item Module Purpose
@@ -192,7 +192,7 @@ If the user says "make it a product", "catalog", "commercial", "packaging", or "
 
 1. Inspect the user's input.
    - If the user supplied an image, first produce or request a source item prompt using `$image-copy` Item Model Mode.
-   - If the user supplied an item prompt, positive prompt, negative prompt, or visual description, use it as the source.
+   - If the user supplied an item prompt, old paired prompt text, or visual description, treat it as source material only and convert it into an OpenAI item prompt pack.
 2. Select the Item Module and item exploration mode.
 3. Extract source item DNA:
    - Item category and function
@@ -203,31 +203,13 @@ If the user says "make it a product", "catalog", "commercial", "packaging", or "
    - Camera viewpoint, crop, scale cues, and presentation style
    - Lighting, background support, and render medium
 4. Decide what to preserve, mutate, replace, simplify, productize, age, damage, and block.
-5. Generate the new item concept and Stable Diffusion prompts.
-6. Add item-drift negative prompt terms that prevent wrong object type, broken geometry, wrong material, unwanted text/logos, unwanted people, and scene takeover.
-7. Rank prompt priorities and assign weights:
+5. Generate the new item concept and OpenAI Item Prompt Pack.
+6. Use `Must avoid` to prevent wrong object type, broken geometry, wrong material, unwanted text or logos, unwanted people, and scene takeover.
+7. Rank prompt priorities:
    - Identify the highest-priority object identity anchors, silhouette anchors, functional anchors, material anchors, colorway anchors, presentation anchors, and style anchors.
    - Separate must-preserve elements from optional descriptive details.
-   - Use weights only where they clarify generation priority; avoid over-weighting every component.
-   - Keep the strongest weights for the central transformation goal, object category, silhouette, functional structure, and fragile material/color anchors.
-   - Recommended weight ranges:
-     - `1.45-1.55` for non-negotiable item goals, locked object category, distinctive silhouette, rare material, or key functional structure.
-     - `1.30-1.45` for major object anchors, material finish, colorway, camera view, product presentation, or important structural parts.
-     - `1.15-1.30` for supporting texture, wear, small markings, lighting, surface, and render details.
-     - Unweighted text for normal descriptive details.
-   - Order the final positive prompt from most important to least important:
-     1. Image type, medium, and item transformation goal.
-     2. Item identity, function, originality constraints, and silhouette.
-     3. Structural parts, materials, finish, colorway, condition, and markings.
-     4. Camera view, scale cues, background support, lighting, and presentation.
-     5. Rendering, texture, detail quality, and optional context.
-   - Order the negative prompt from most dangerous failure modes to least dangerous:
-     1. Quality failures.
-     2. Object-copy, wrong-category, or source-cloning failures.
-     3. Broken geometry, missing parts, impossible mechanism, and scale failures.
-     4. Wrong material, wrong colorway, unwanted text/logos, and overdecoration.
-     5. Unwanted people, wearable character focus, full scene takeover, and minor details.
-
+   - Put the strongest language on the central transformation goal, object category, silhouette, functional structure, and fragile material or color anchors.
+   - Keep ordinary supporting details concise so the prompt stays controllable.
 ### Item Mode Rules
 
 #### Item Soft Variation
@@ -265,7 +247,7 @@ Preserve only broad style, material mood, motif language, color logic, or render
 
 ### Item Output Format
 
-Respond in the user's language. For Chinese users, translate section labels naturally and keep useful Stable Diffusion tags in English.
+Respond in the user's language. For Chinese users, translate section labels naturally while keeping the OpenAI prompt fields readable.
 
 Use this structure:
 
@@ -279,18 +261,30 @@ Use this structure:
 **New item concept**
 [short object/product/prop concept]
 
-**Item priority and weights**
+**Item priorities**
 1. Core item goal: ...
 2. Object identity and silhouette anchors: ...
 3. Functional structure anchors: ...
 4. Material, condition, and colorway anchors: ...
 5. Presentation, lighting, and style anchors: ...
 
-**Positive prompt**
-[comma-separated prompt for the new item, ordered from highest to lowest priority and using selective Stable Diffusion weights]
-
-**Negative prompt**
-[quality negatives plus object-drift, wrong-category, broken-geometry, wrong-material, unwanted-text/logo, unwanted-character, and scene-takeover negatives]
+**OpenAI Item Prompt Pack**
+Prompt intent:
+Reference image roles:
+Item identity lock:
+Silhouette and proportions:
+Structure and functional details:
+Materials and surface finish:
+Color, markings, and label policy:
+Condition or state:
+Scale and presentation:
+Composition and camera:
+Lighting and rendering style:
+Background:
+Must preserve:
+Must avoid:
+Generation notes:
+Suggested size:
 
 **Preserved elements**
 [object category, silhouette, material logic, motif, color language, camera view, presentation, or render style kept]
@@ -309,8 +303,7 @@ Presentation: ...
 3. ...
 ```
 
-If the user asks for a shorter answer, provide only the selected mode, positive prompt, and negative prompt.
-
+If the user asks for a shorter answer, provide only the selected mode and the OpenAI Item Prompt Pack.
 ## Scene Module
 
 ### Scene Module Purpose
@@ -342,7 +335,7 @@ If the user says same convention, same city, same world, same venue, or another 
 
 1. Inspect the user's input.
    - If the user supplied an image, first produce or request a source scene prompt using `$image-copy` Scene Model Mode.
-   - If the user supplied a scene prompt, positive prompt, negative prompt, or visual description, use it as the source.
+   - If the user supplied a scene prompt, old paired prompt text, or visual description, treat it as source material only and convert it into an OpenAI scene prompt pack.
 2. Select the Scene Module and scene exploration mode.
 3. Extract source scene DNA:
    - Scene type and intended use
@@ -355,31 +348,13 @@ If the user says same convention, same city, same world, same venue, or another 
    - Lighting, time, weather, and atmosphere
    - Color palette, mood, medium, and rendering style
 4. Decide what to preserve, modify, expand, reduce, replace, and block.
-5. Generate the new environment concept and Stable Diffusion prompts.
-6. Add scene-drift negative prompt terms that prevent wrong scale, wrong viewpoint, clutter, overdecoration, unwanted people, and wrong location type.
-7. Rank prompt priorities and assign weights:
+5. Generate the new environment concept and OpenAI Scene Prompt Pack.
+6. Use `Must avoid` to prevent wrong scale, wrong viewpoint, clutter, overdecoration, unwanted people, and wrong location type.
+7. Rank prompt priorities:
    - Identify the highest-priority spatial anchors, camera anchors, scale anchors, empty-area anchors, lighting anchors, style anchors, and material anchors.
    - Separate must-preserve elements from optional descriptive details.
-   - Use weights only where they clarify generation priority; avoid over-weighting every object.
-   - Keep the strongest weights for the central scene transformation goal, camera/viewpoint, scale correction, and major spatial anchors.
-   - Recommended weight ranges:
-     - `1.45-1.55` for non-negotiable scene goals, locked camera viewpoint, scale correction, or central spatial structure.
-     - `1.30-1.45` for major scene anchors, foreground/midground/background layout, important materials, empty center, or set boundaries.
-     - `1.15-1.30` for supporting lighting, palette, surface texture, props, atmosphere, and render details.
-     - Unweighted text for normal descriptive details.
-   - Order the final positive prompt from most important to least important:
-     1. Image type, medium, and scene transformation goal.
-     2. Scene identity, location type, and intended use.
-     3. Spatial layout, scale, set boundaries, and empty/action area.
-     4. Camera position, shooting angle, framing, perspective, and crop.
-     5. Foreground, midground, background, fixed anchors, materials, lighting, color, and rendering.
-   - Order the negative prompt from most dangerous failure modes to least dangerous:
-     1. Quality failures.
-     2. Wrong scene type, wrong scale, wrong camera angle, and wrong perspective.
-     3. Clutter, overdecoration, blocked action area, or missing empty space.
-     4. Geometry, material, lighting, and style drift.
-     5. Unwanted people, character focus, text, logos, and minor details.
-
+   - Put the strongest language on the central scene transformation goal, camera/viewpoint, scale correction, and major spatial anchors.
+   - Keep ordinary supporting details concise so the prompt stays controllable.
 ### Scene Mode Rules
 
 #### Scene Soft Adaptation
@@ -432,7 +407,7 @@ Preserve only broad style, mood, palette, medium, or atmosphere. Rebuild the loc
 - Do not design character identity, face, hair, outfit, anatomy, or expression.
 - Do not solve character-scene fusion, item-scene fusion, full fusion, contact shadows around a specific source, body placement, object placement, or character pose matching inside Scene Module.
 - You may reserve empty space or action space for future characters, but do not populate it with a main character.
-- If people are useful only for scale, use generic terms such as `tiny distant silhouettes` and keep them optional. Otherwise block people in the negative prompt.
+- If people are useful only for scale, use generic terms such as `tiny distant silhouettes` and keep them optional. Otherwise block people in `Must avoid`.
 - Preserve the camera viewpoint and shooting angle when the user asks for scene adaptation based on a reference. If changes are needed, make them explicit and limited.
 - Avoid making the scene grander, more complex, more cinematic, more futuristic, more decorated, or more crowded unless the user asks.
 - When adapting a real-world prop set, distinguish between a full real location and a temporary set. For example, a convention pool photo area should not become a full-size swimming pool unless requested.
@@ -440,7 +415,7 @@ Preserve only broad style, mood, palette, medium, or atmosphere. Rebuild the loc
 
 ### Scene Output Format
 
-Respond in the user's language. For Chinese users, translate section labels naturally and keep useful Stable Diffusion tags in English.
+Respond in the user's language. For Chinese users, translate section labels naturally while keeping the OpenAI prompt fields readable.
 
 Use this structure:
 
@@ -454,18 +429,30 @@ Use this structure:
 **New environment concept**
 [short environment concept]
 
-**Scene priority and weights**
+**Scene priorities**
 1. Core scene goal: ...
 2. Spatial layout anchors: ...
 3. Camera and composition anchors: ...
 4. Scale and empty-area anchors: ...
 5. Lighting, material, and style anchors: ...
 
-**Positive prompt**
-[comma-separated prompt for the new environment, ordered from highest to lowest priority and using selective Stable Diffusion weights]
-
-**Negative prompt**
-[quality negatives plus scene-drift, wrong-scale, wrong-camera, clutter, unwanted-character, and style-drift negatives]
+**OpenAI Scene Prompt Pack**
+Prompt intent:
+Reference image roles:
+Scene identity lock:
+Spatial layout and geography:
+Foreground / midground / background:
+Set dressing and fixed anchors:
+Materials and surface state:
+Lighting, weather, and atmosphere:
+Camera and composition:
+Action and blocking zones:
+Prop placement zones:
+Background depth:
+Must preserve:
+Must avoid:
+Generation notes:
+Suggested size:
 
 **Preserved elements**
 [layout, camera, mood, palette, materials, lighting, composition, or worldbuilding elements kept]
@@ -484,6 +471,4 @@ Style: ...
 3. ...
 ```
 
-If the user asks for a shorter answer, provide only the selected mode, positive prompt, and negative prompt.
-
-
+If the user asks for a shorter answer, provide only the selected mode and the OpenAI Scene Prompt Pack.

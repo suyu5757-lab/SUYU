@@ -1,0 +1,6 @@
+interface:
+  display_name: "Video Shot Director"
+  short_description: "Directs AI video shots, style, continuity, QA, and edit handoff."
+  default_prompt: "Use $video-shot-director to turn my approved storyboard and assets into per-shot AI video generation packages."
+policy:
+  allow_implicit_invocation: true

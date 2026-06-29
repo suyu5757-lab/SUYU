@@ -87,7 +87,7 @@ Choose the route from the user's inputs before asking clarifying questions.
 
 ### Prompt-First Route
 
-Use this route when the user provides an existing positive prompt, negative prompt, character prompt, item prompt, scene prompt, or fusion prompt.
+Use this route when the user provides an existing source prompt, character prompt, item prompt, scene prompt, or fusion prompt.
 
 - Treat the supplied prompt as the primary source.
 - Improve, explore, or revise the existing prompt according to the user's latest requirements.
@@ -513,7 +513,7 @@ Do not overuse occlusion if the user needs a clean character showcase.
 
 ## Prompt Priority For OpenAI Image Models
 
-For any fusion module involving a character, output an OpenAI natural-language fusion prompt pack. Do not use Stable Diffusion weights, LoRA tags, CFG, sampler, steps, checkpoint names, tag-only comma stacks, or a `Positive prompt` / `Negative prompt` pair.
+For every fusion module, output an OpenAI natural-language fusion prompt pack. Do not use model-specific parameter recipes, numeric priority syntax, tag stacks, or paired legacy prompt formats.
 
 Use priority through field order and clear wording:
 
@@ -630,7 +630,7 @@ Generation notes:
 3. ...
 ```
 
-For Item-Scene Fusion with no character, the existing item/scene prompt style may be used, but avoid SD-only parameters unless the user explicitly asks for them.
+For Item-Scene Fusion with no character, use the same OpenAI natural-language fusion prompt pack style; do not switch to model-specific parameters or paired legacy prompt formats.
 
 If the user asks for a shorter answer, provide only:
 

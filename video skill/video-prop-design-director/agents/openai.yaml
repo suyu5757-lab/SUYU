@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video Prop Design Director"
+  short_description: "Design and audit video-ready prop assets"
+  default_prompt: "Use $video-prop-design-director to create or audit production-ready prop and item assets for my AI video workflow."

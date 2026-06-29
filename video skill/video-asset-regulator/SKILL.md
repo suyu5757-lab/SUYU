@@ -1,6 +1,6 @@
 ---
 name: video-asset-regulator
-description: Regulate AI video asset production after script and storyboard work. Use when Codex needs to read a video storyboard handoff, audit existing characters/scenes/props/style/audio assets, classify A/B/C asset priority, identify missing assets, require prop prompt QA before image generation, route tasks to downstream skills such as character-design-director, video-scene-asset-builder, prop-design-director, image-copy, image-explore, image-blending, and seedance-shot-packager, and summarize asset readiness before storyboard images or Seedance generation.
+description: Regulate AI video asset production after script and storyboard work. Use when Codex needs to read a video storyboard handoff, audit existing characters/scenes/props/style/audio assets, classify A/B/C asset priority, identify missing assets, require prop prompt QA before image generation, route tasks to downstream skills such as video-character-design-director, video-scene-design-director, video-prop-design-director, image-copy, image-explore, video-fusion-production-director, video-shot-director, and seedance-shot-packager, and summarize asset readiness before storyboard images, fusion keyframes, or Seedance generation.
 ---
 
 # Video Asset Regulator
@@ -24,13 +24,14 @@ Produce:
 - downstream routing plan
 - downstream task packages
 - Storyboard Overview Board Brief when base assets are ready
+- Fusion Production Gate before BLEND work
 - Seedance packaging readiness gate
 - next action recommendation
 
 Do not produce:
 
 - final images or video clips
-- detailed `image-copy`, `image-explore`, or `image-blending` prompts
+- detailed `image-copy`, `image-explore`, `image-blending`, or `video-fusion-production-director` prompts
 - scene triad evaluations
 - final per-shot Seedance packages
 
@@ -91,18 +92,20 @@ Use this default structure unless the user asks for a narrower result:
 10. Produce concise downstream task packages.
 11. When downstream results return, update readiness and dependency status.
 12. Prepare a Storyboard Overview Board Brief only after base assets are ready.
-13. Route per-shot ready work to `seedance-shot-packager`.
-14. End with the smallest next executable task list.
+13. Route required video fusion work to `video-fusion-production-director` only after character, scene, and prop/item base assets are ready.
+14. Route shot-ready work to `video-shot-director` after required assets, fusion packages, or keyframe references are ready.
+15. Route platform-ready work to `seedance-shot-packager` after `video-shot-director` returns a ready per-shot generation package.
+15. End with the smallest next executable task list.
 
 ## Asset Classes
 
 | Asset class | Regulator responsibility | Downstream executor |
 |---|---|---|
-| Character | Track clean character design masters, identity rules, missing design views/details, continuity locks, and character readiness. Do not request lifestyle or shot `REF` images as character-design-stage outputs. | `character-design-director` |
-| Scene | Identify required scenes, extract scene production package requirements, track scene DNA, layout, set dressing, materials, lighting, camera zones, action space, blocking, prop placement zones, continuity locks, OpenAI Scene Prompt QA status, and scene readiness. Scene asset generation does not include asset fusion outputs. | `video-scene-asset-builder` |
-| Prop / Item | Track item identity, missing views, interaction needs, production design readiness, and fusion needs | `prop-design-director`, `image-copy`, `image-explore`, `image-blending` |
+| Character | Track clean character design masters, identity rules, missing design views/details, continuity locks, and character readiness. Do not request lifestyle or shot `REF` images as character-design-stage outputs. | `video-character-design-director` |
+| Scene | Identify required scenes, extract scene production package requirements, track scene DNA, layout, set dressing, materials, lighting, camera zones, action space, blocking, prop placement zones, continuity locks, OpenAI Scene Prompt QA status, and scene readiness. Scene asset generation does not include asset fusion outputs. | `video-scene-design-director` |
+| Prop / Item | Track item identity, missing views, interaction needs, production design readiness, and fusion needs | `video-prop-design-director`, `image-copy`, `image-explore` |
 | Style | Track global visual style, palette, and lighting system | regulator summary or reference |
-| Fusion | Decide which fusion tests are required | `image-blending` |
+| Fusion | Decide which video fusion tests, keyframe prompts, first/last frame references, and Seedance-ready relationship references are required. Route video production fusion only after base character, scene, and prop/item assets are complete. | `video-fusion-production-director`; `image-blending` only for generic non-video fusion or support work |
 | Seedance package | Decide when a shot is ready for packaging | `seedance-shot-packager` |
 | Storyboard overview board | Prepare brief and evaluate returned board | external ChatGPT for generation, regulator for review |
 | Audio reference | Track music, sound design, foley, and mood needs | `seedance-shot-packager` for mapping |
@@ -121,6 +124,8 @@ A-level examples:
 - first/last frames required for controlled motion
 - key Seedance references
 - fusion tests needed for believable shots
+
+For character identity, require concrete face imperfection choices before character prompt approval. Do not accept vague "realistic face" or "natural imperfections" wording by itself. Each main or recurring character should specify subtle, story-appropriate details such as mild dark circles, slight under-eye bags, small freckles, one or two tiny moles, uneven skin tone, visible pores, faint acne marks, asymmetrical eyelids, a slightly uneven mouth corner, a softer jawline, or a tired brow. The imperfections must support recognizability and realism without turning into caricature, medical diagnosis, or excessive uglification.
 
 For character identity, distinguish clean design assets from story references:
 
@@ -144,13 +149,15 @@ Reject assets that conflict with story, style, continuity, safety, geometry, or 
 | Need | Route to |
 |---|---|
 | Script, visual rewrite, or storyboard revision | `video-script-storyboard` |
-| Character asset design, character bible, costume breakdown, expression/action planning, turnaround planning, OpenAI Image Prompt Pack production, or character readiness | `character-design-director` |
-| Scene triad intake, scene evaluation, Scene & Environment Production Package, OpenAI Scene Prompt QA, camera grid, action space, blocking map, prop placement zones, continuity locks, and scene readiness | `video-scene-asset-builder` |
-| Prop/item design bible, object identity locks, silhouette/structure/material/scale rules, required view/state planning, prop prompt packs, Prop Prompt QA Gate, interaction planning, and prop readiness audit | `prop-design-director` |
+| Character asset design, character bible, costume breakdown, expression/action planning, turnaround planning, OpenAI Image Prompt Pack production, or character readiness | `video-character-design-director` |
+| Scene triad intake, scene evaluation, Scene & Environment Production Package, OpenAI Scene Prompt QA, camera grid, action space, blocking map, prop placement zones, continuity locks, and scene readiness | `video-scene-design-director` |
+| Prop/item design bible, object identity locks, silhouette/structure/material/scale rules, required view/state planning, prop prompt packs, Prop Prompt QA Gate, interaction planning, and prop readiness audit | `video-prop-design-director` |
 | Extract reusable prompt from a character/item/scene image | `image-copy` |
 | Modify, expand, restage, correct, or vary an asset prompt | `image-explore` |
-| Place character in scene, item in scene, character holding item, or full fusion | `image-blending` |
-| Build per-shot Seedance mode, reference mapping, time beats, and risks | `seedance-shot-packager` |
+| Video-ready character-scene, character-item, item-scene, or full character-item-scene fusion; keyframe, first-last frame, multi-frame, or Seedance relationship reference planning | `video-fusion-production-director` |
+| Generic non-video image fusion or low-level fusion wording support | `image-blending` |
+| Shot-level directing, visual style authority, cinematic continuity, per-shot generation package, generated video QA, edit handoff, retry/split decision | `video-shot-director` |
+| Build final per-shot Seedance mode, reference mapping, time beats, and platform package after `video-shot-director` returns a ready shot package | `seedance-shot-packager` |
 | Generate visual storyboard overview board image | external ChatGPT by user, not Codex by default |
 
 ## Downstream Task Package Format
@@ -188,9 +195,38 @@ Seedance scene risk:
 OpenAI Scene Prompt QA status:
 ```
 
-Scene task packages must request environment assets only. Do not request character-scene fusion, item-scene fusion, full asset fusion, or fusion prompts as scene deliverables. If later fusion is needed, schedule it only after required character, scene, and prop/item base assets are complete.
+Scene task packages must request environment assets only. Do not request character-scene fusion, item-scene fusion, full asset fusion, or fusion prompts as scene deliverables. If later video fusion is needed, schedule it through `video-fusion-production-director` only after required character, scene, and prop/item base assets are complete.
 
-For A-level prop/item prompt work, require `prop-design-director` to return `Prompt approved`, `Prompt needs revision`, or `Prompt blocked` before any image generation. Only `Prompt approved` may advance to generation or downstream asset production. If the prompt needs revision, do not use the old prompt; route the rewritten prompt pack back through QA.
+For A-level prop/item prompt work, require `video-prop-design-director` to return `Prompt approved`, `Prompt needs revision`, or `Prompt blocked` before any image generation. Only `Prompt approved` may advance to generation or downstream asset production. If the prompt needs revision, do not use the old prompt; route the rewritten prompt pack back through QA.
+For video fusion work, route through `video-fusion-production-director` with this task package shape:
+
+```text
+Target skill: video-fusion-production-director
+Fusion ID:
+Fusion module:
+Relevant shot IDs:
+Source character assets:
+Source prop/item assets:
+Source scene assets:
+Reference roles:
+Shot objective:
+Character action:
+Prop/item interaction:
+Scene placement:
+Camera and crop:
+Lighting authority:
+Scale chain:
+Motion continuity need:
+Required output:
+Seedance reference role:
+Must preserve:
+Must avoid:
+Dependencies:
+Return expected:
+```
+
+Only route `BLEND_...` work after required base assets are ready. Require `video-fusion-production-director` to run Pre-Output Fusion Self-Check and Fusion Prompt QA before a fusion prompt is used for keyframe generation. When generated fusion images return, require Generated Fusion Image QA. If the same fusion target fails twice, require a rebuilt prompt from source locks and observed failures before another attempt.
+
 
 Keep task packages concise and executable. Do not include hidden reasoning.
 
@@ -205,7 +241,7 @@ Preserve these rules from the legacy `video-asset-builder`:
 5. Scene assets must support camera angles, action space, blocking logic, and prop placement zones, but must not include actual character-scene or item-scene fusion outputs.
 6. Character assets must preserve identity across shots.
 7. Prop assets must preserve scale, material, and interaction needs.
-8. Fusion tests are required when character, item, and scene must appear together, but `BLEND_...` work belongs after the required character, scene, and prop/item base assets are complete and is not part of scene asset generation.
+8. Fusion tests are required when character, item, and scene must appear together, but `BLEND_...` work belongs in `video-fusion-production-director` after the required character, scene, and prop/item base assets are complete and is not part of scene asset generation.
 9. Exact readable text, signs, UI, and labels should be reserved for post-production unless accepted.
 10. If a required A-level asset is missing, stop and report the missing item instead of marking the project ready.
 
@@ -232,6 +268,7 @@ Character Readiness Gate:
 - master reference exists or is clearly planned
 - master reference is a clean design asset on white, off-white, or neutral light gray background
 - face identity anchors are defined
+- concrete face imperfections are named and preserved when story-appropriate
 - hair silhouette anchors are defined
 - costume layer breakdown exists
 - one canonical full-body design master exists or is planned for A-level characters
@@ -267,12 +304,12 @@ Scene Readiness Gate:
 - scene deliverables do not include asset fusion images, fusion prompts, character entering environment, or prop inserted into environment
 ```
 
-Route missing or uncertain scene readiness work to `video-scene-asset-builder`.
-Route missing or uncertain character readiness work to character-design-director.
+Route missing or uncertain scene readiness work to `video-scene-design-director`.
+Route missing or uncertain character readiness work to `video-character-design-director`.
 
-Route missing or uncertain prop/item design readiness work to `prop-design-director`. Use `prop-design-director` before Seedance packaging for A-level plot-driving props, close-up props, recurring props, or props a character must hold, wear, carry, use, open, activate, break, exchange, or inspect. Treat prop `STATE` and `SCALE` outputs as conditional; request generated state or scale assets only when the storyboard, interaction, or continuity risk requires them. Require A-level prop prompts to pass the `prop-design-director` Prop Prompt QA Gate before image generation.
+Route missing or uncertain prop/item design readiness work to `video-prop-design-director`. Use `video-prop-design-director` before Seedance packaging for A-level plot-driving props, close-up props, recurring props, or props a character must hold, wear, carry, use, open, activate, break, exchange, or inspect. Treat prop `STATE` and `SCALE` outputs as conditional; request generated state or scale assets only when the storyboard, interaction, or continuity risk requires them. Require A-level prop prompts to pass the `video-prop-design-director` Prop Prompt QA Gate before image generation.
 
-When character image prompts are requested, require an OpenAI Image Prompt Pack from `character-design-director`:
+When character image prompts are requested, require an OpenAI Image Prompt Pack from `video-character-design-director`:
 
 ```text
 Prompt intent:
@@ -290,9 +327,9 @@ Must avoid:
 Generation notes:
 ```
 
-For `DES_master`, `DES_side`, `DES_back`, face sheets, expression sheets, costume sheets, and detail sheets, require a plain white, off-white, or neutral light gray background. `DES_master` is the canonical full-body design image and replaces a separate front full-body sheet unless the user explicitly asks for both. Do not ask `character-design-director` to generate `DES_three_quarter`, pose/action sheets, lifestyle `REF`, or shot `REF` images as part of the character asset package; route shot-specific image needs later through shot planning, fusion, storyboard overview, or Seedance reference preparation when needed.
+For `DES_master`, `DES_side`, `DES_back`, face sheets, expression sheets, costume sheets, and detail sheets, require a plain white, off-white, or neutral light gray background. `DES_master` is the canonical full-body design image and replaces a separate front full-body sheet unless the user explicitly asks for both. Do not ask `video-character-design-director` to generate `DES_three_quarter`, pose/action sheets, lifestyle `REF`, or shot `REF` images as part of the character asset package; route shot-specific image needs later through shot planning, fusion, storyboard overview, or Seedance reference preparation when needed.
 
-Do not ask downstream character workflows for Stable Diffusion weights, tag stacks, LoRA, CFG, sampler, or a default `Positive prompt` / `Negative prompt` pair unless a future user explicitly requests a separate legacy SD format.
+Require downstream character workflows to use OpenAI natural-language prompt packs with `Must avoid` constraints. Do not request model-specific parameter recipes, numeric priority syntax, tag stacks, or paired legacy prompt formats.
 
 ## Storyboard Overview Board Role
 
@@ -308,6 +345,7 @@ Before routing to `seedance-shot-packager`, check:
 - required scene assets are present, including layout, camera coverage, action space, blocking, prop placement zones, continuity locks, and OpenAI Scene Prompt QA status when required by scene priority
 - required prop/item assets are present
 - required character, scene, and prop/item base assets are complete before any `BLEND_...` fusion test is requested; fusion is not counted as a scene asset deliverable
+- required `video-fusion-production-director` packages are complete when character-scene, character-item, item-scene, full fusion, first/last frame, keyframe, or multi-frame relationship references are needed
 - fusion tests are complete if needed after base assets are ready
 - first/last or multi-frame assets exist when required
 - audio plan is clear when sound matters
@@ -335,3 +373,50 @@ Downstream skills may define more specific names, but must not conflict with the
 ## Next Step Recommendation
 
 Finish each run with the smallest practical next step: one downstream task, one missing asset group, or one shot group ready for packaging.
+
+## Video Shot Director Handoff
+
+Use `video-shot-director` after asset readiness and before final Seedance packaging. Keep this skill focused on asset readiness; do not write director/cinematography/style/editing packages inside the regulator.
+
+Video Shot Director Readiness Gate:
+
+```text
+Storyboard table exists:
+Shot IDs are stable:
+Required A-level character assets are ready:
+Required scene assets are ready:
+Required prop/item assets are ready:
+Required fusion/keyframe/first-last references are ready or clearly marked missing:
+Audio or sound intent is available when sound matters:
+No required A-level reference is missing:
+Ready to route to video-shot-director: yes/no
+```
+
+Regulator to `video-shot-director` task package:
+
+```text
+Target skill: video-shot-director
+Shot IDs:
+Project style:
+Storyboard table:
+Approved character assets:
+Approved scene assets:
+Approved prop/item assets:
+Approved fusion assets:
+First/last frame assets:
+Audio references:
+Known risks:
+Missing or blocked assets:
+Required output:
+Must preserve:
+Must avoid:
+Return expected:
+```
+
+Recommended routing:
+
+```text
+assets ready -> video-shot-director -> seedance-shot-packager
+```
+
+Only recommend `seedance-shot-packager` directly when a ready `video-shot-director` per-shot generation package already exists or the user explicitly asks for provisional platform packaging.
