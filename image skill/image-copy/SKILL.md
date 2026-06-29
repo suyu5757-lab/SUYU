@@ -1,23 +1,23 @@
 ---
 name: image-copy
-description: Generate Stable Diffusion positive and negative prompts from user-provided images, photos, screenshots, references, or visual descriptions. Use when the user sends an image and asks for prompt extraction, image-to-prompt, SD/SDXL prompts, positive prompts, negative prompts, tags, keyword extraction, style replication, character reproduction prompts, item/object/product reproduction prompts, or scene reproduction prompts based on the image.
+description: Generate OpenAI image prompt packs and reusable visual descriptions from user-provided images, photos, screenshots, references, or visual descriptions. Use when the user sends an image and asks for prompt extraction, image-to-prompt, GPT Image/OpenAI image prompts, keyword extraction, style replication, character reproduction prompts, item/object/product reproduction prompts, or scene reproduction prompts based on the image. Character Model Mode outputs OpenAI natural-language prompt packs, not Stable Diffusion positive/negative prompts.
 ---
 
 # Image Copy
 
 ## Overview
 
-Convert an image into practical Stable Diffusion prompts. Focus on reusable visual keywords, not a literal caption: subject or scene identity, composition, medium, style, lighting, camera cues, color, quality tags, and likely failure-prevention negative prompts.
+Convert an image into practical OpenAI image generation guidance. Focus on reusable visual identity, reference roles, composition, medium, style, lighting, camera cues, color, and clear must-preserve / must-avoid constraints rather than a literal caption.
 
 ## Output Boundary
 
 This skill outputs prompts, keyword breakdowns, mode decisions, and parameter suggestions only. Do not generate, render, create, or edit image files unless the user explicitly asks for image generation or image editing in the same request.
 
-If the user provides an image, analyze it and return Stable Diffusion prompt text. Treat image generation as a downstream step outside this skill by default.
+If the user provides an image, analyze it and return prompt text or a prompt pack. Treat image generation as a downstream step outside this skill by default.
 
 This skill has three operating modes:
 
-- **Character Model Mode**: reproduce a person-centered reference image as a reusable character prompt.
+- **Character Model Mode**: reproduce a person-centered reference image as an OpenAI Image Prompt Pack with explicit reference roles and identity locks.
 - **Item Model Mode**: reproduce an object, prop, product, artifact, vehicle, weapon, furniture piece, food item, package, or other item-centered reference as a reusable item prompt.
 - **Scene Model Mode**: reproduce an existing environment, background, or location as a reusable pure-scene prompt.
 
@@ -49,8 +49,8 @@ When the user provides multiple images, first decide whether they describe one r
    - In Scene Model Mode, preserve the original scene's spatial structure, viewpoint, foreground/midground/background layers, environment anchors, lighting, weather, materials, palette, and medium.
    - If the user wants inspiration rather than reproduction, keep the core aesthetic and omit incidental details.
    - If the user names a model or format, adapt wording for that target.
-4. Produce a positive prompt, a negative prompt, and optional short notes.
-5. Keep prompts comma-separated and directly usable in Stable Diffusion.
+4. For Character Model Mode, produce an OpenAI Image Prompt Pack with reference roles, identity locks, and Must avoid constraints.
+5. For Item Model Mode or Scene Model Mode, produce the mode-appropriate prompt format requested by the user.
 
 ## Image Analysis Checklist
 
@@ -75,105 +75,114 @@ Do not claim identity, private information, exact location, brand, artist, or co
 - Avoid contradictory terms unless the user explicitly wants a hybrid style.
 - Preserve user language preference. If the user writes Chinese, answer in Chinese while keeping useful SD tags in English where appropriate.
 - For SDXL, use natural descriptive phrases with fewer generic quality boosters.
-- For older SD 1.5/anime workflows, tag-like keywords are acceptable.
-- Use weights only when helpful and sparingly, such as `(sharp focus:1.2)` or `(bad hands:1.3)`.
+- For Character Model Mode, do not use tag-only keywords, numeric weights, or SD-only parameters.
+- For non-character legacy workflows, follow the user's requested format.
 - Do not overload the prompt with every visible detail; prioritize terms that affect generation.
 
 ## Character Model Block
 
-Use this block for portraits, character references, fashion portraits, full-body person images, and any person-centered image. The original portrait rules below belong to Character Model Mode.
+Use this block for portraits, character references, fashion portraits, full-body person images, and any person-centered image. Character Model Mode now produces OpenAI image generation prompt packs, not Stable Diffusion prompts.
 
 ## Character Prompt Rules
 
-When the image is a portrait, character reference, fashion portrait, full-body person image, or any person-centered image, generate prompts as a character-reproduction template rather than a simple caption. The goal is to preserve the person's reusable visual identity, outfit structure, pose, lighting, and style across future generations.
+When the image is a portrait, character reference, fashion portrait, full-body person image, or any person-centered image, analyze it as a reusable character identity source for OpenAI image generation models such as GPT Image 2.
 
-For character reproduction, the face is the first identity check. If the face, eyes, and expression are weak, the whole image fails even when the clothing and background are correct. Prioritize facial likeness and living expression before costume complexity or scene decoration.
+The goal is to preserve reusable visual identity, outfit structure, pose, lighting, style, and reference roles in clear natural language. Do not output Stable Diffusion weights, LoRA tags, CFG, sampler, steps, checkpoint names, tag-only comma stacks, or a `Positive prompt` / `Negative prompt` pair for Character Model Mode.
 
-### Face And Expression Priority
+For character reproduction, the face is the first identity check. If the face, eyes, and expression are weak, the whole image fails even when clothing and background are correct. Prioritize facial likeness and living expression before costume complexity or scene decoration.
 
-When generating prompts for any person-centered image, always extract a dedicated face-and-expression block before costume or background details:
+### OpenAI Character Extraction Priority
 
-1. Face structure: face shape, cheek softness, jawline, chin, nose bridge, nose tip, lips, brow shape, and any visible facial proportions.
-2. Eye identity: eye shape, iris color, eyelid shape, eye spacing, gaze direction, catchlights, moist reflection, eyelash style, and whether the eyes feel calm, sharp, distant, lively, shy, sad, proud, or restrained.
-3. Expression and life: micro-expression, mouth tension, slightly parted or closed lips, subtle smile or sadness, breathing life, alertness, emotional focus, and whether the face should feel natural rather than doll-like.
+Extract a dedicated identity block before writing the prompt pack:
+
+1. Face structure: face shape, cheek softness, jawline, chin, nose bridge, nose tip, lips, brow shape, and visible facial proportions.
+2. Eye identity: eye shape, iris color, eyelid shape, eye spacing, gaze direction, catchlights, moist reflection, eyelash style, and emotional quality of the gaze.
+3. Expression and life: micro-expression, mouth tension, subtle smile or sadness, alertness, emotional focus, and whether the face should feel natural rather than doll-like.
 4. Skin and makeup: skin tone, blush, under-eye softness, lip color, eyeliner, eyeshadow, and whether the finish is stylized 3D, anime, photographic, painterly, or matte.
+5. Hair and head silhouette: color, length, front shape, side shape, back silhouette, bangs, side locks, tied hair, braids, buns, and visible accessories.
+6. Costume and materials: garment layers, silhouette, collars, sleeves, belts, armor, jewelry, fabric, metal, transparency, trim, pattern, embroidery, wear, and material finish.
+7. Body and composition: body type, posture, hand placement, action, crop, camera angle, framing, and subject placement.
+8. Lighting and style: medium, rendering method, linework or texture density, palette, contrast, color grading, lens feel, and atmosphere.
 
-Use specific eye and expression cues instead of only broad mood words. Terms like `gentle`, `cold`, `beautiful`, or `elegant` are not enough for likeness. Add concrete cues such as `clear moist reflective eyes`, `bright catchlights in both eyes`, `soft focused gaze`, `slightly downcast eyes`, `subtle breathing life in the face`, `natural face micro-expression`, or `restrained emotional expression` when visible or desired.
+Use specific eye and expression cues instead of broad mood words. Terms like `gentle`, `cold`, `beautiful`, or `elegant` are not enough for likeness. Prefer concrete language such as clear reflective eyes, bright catchlights in both eyes, soft focused gaze, slightly downcast eyes, subtle breathing life in the face, natural micro-expression, or restrained emotional expression when visible or desired.
 
-Avoid generic beauty drift. If the reference has a restrained, quiet, melancholic, sharp, innocent, mature, or distant expression, state that expression directly and add negative prompts that reject the wrong expression direction, such as `dead eyes`, `empty stare`, `blank expression`, `doll face`, `overly smiling`, or `seductive expression` when those would harm likeness.
+### Reference Image Roles
 
-### Positive Prompt Blocks
-
-Build the positive prompt from these blocks, in this order:
-
-1. Character identity: broad subject, gender presentation when visible, age range when visually relevant, genre, archetype, and overall temperament.
-2. Medium and style: photo, cinematic still, anime, 3D render, donghua render, illustration, fashion editorial, concept art, or other visible medium.
-3. Face and expression: face shape, eyes, iris color, eyelids, catchlights, gaze direction, eyebrows, skin tone, lips, micro-expression, makeup, and other stable facial identifiers. This block should be richer than the background block for any character-reproduction task.
-4. Hair: color, length, texture, hairstyle, bangs, side locks, braids, ponytail, bun, hair flow, and visible hair accessories.
-5. Headwear and signature accessories: crowns, hats, veils, masks, jewelry, gemstones, earrings, pendants, glasses, or other identity anchors.
-6. Clothing body: garment category, silhouette, color layers, collars, sleeves, skirt/pants, fabric transparency, pattern, embroidery, and tailoring.
-7. Armor, props, and structural costume details: shoulder pieces, chest ornaments, belts, weapons, tools, bags, gloves, buckles, badges, and other non-ordinary defining elements.
-8. Body, pose, and composition: body type, posture, hand placement, action, close-up, bust shot, half body, full body, camera angle, framing, and subject placement.
-9. Scene and background: room, street, landscape, architecture, props, foreground/background elements, time of day, weather, and atmosphere.
-10. Lighting and color: key light, backlight, rim light, ambient light, color temperature, palette, contrast, grading, mood, and atmospheric effects.
-11. Camera and depth: lens, focal length, aperture, bokeh, shallow depth of field, macro, wide angle, motion blur, or film grain when useful.
-12. Materials and render quality: skin shader, hair strands, fabric texture, metal reflections, subsurface scattering, global illumination, ambient occlusion, sharp focus, and high-detail finish.
-
-For portraits with multiple images of the same character, prioritize recurring traits across images over one-off scene details. If two backgrounds appear in the images, keep only the background requested by the user or provide clearly separated scene variants.
-
-Do not let scenery and costume outvote the face. If the prompt is becoming long, keep facial identity, eye life, hairstyle, signature accessories, and outfit silhouette; shorten background props, generic quality words, and repeated material details first.
-
-### Portrait Weighting Rules
-
-Use weights to preserve identity and prevent the model from replacing the character's defining traits. Do not weight every phrase. Weight only traits that are visually important, easy for the model to omit, or central to the requested reproduction.
-
-- `1.50-1.60`: must-keep identity anchors, such as a distinctive veil, mask, unusual armor, rare hairstyle, signature prop, or required eye color. Use this range sparingly.
-- `1.35-1.45`: strong recognition traits, such as hairstyle, hair ornament, eye color, key jewelry, chest ornament, special clothing structure, or unusual costume silhouette.
-- `1.20-1.30`: important but flexible traits, such as face shape, expression, skin tone, garment color, collar shape, sleeves, belt, skirt shape, or secondary accessories.
-- `1.10-1.15`: minor refinements, such as lip color, small decorative details, subtle makeup, delicate texture, or slight expression cues.
-- No weight: general quality tags, common scene terms, camera terms, ordinary lighting, and broad atmosphere unless the user specifically asks to lock them.
-
-Prefer one strong weighted phrase over several overlapping weighted phrases. For example, use `(translucent purple face veil:1.5)` instead of weighting every word related to the veil. Avoid stacking many weights above `1.45`, because it can reduce composition flexibility and cause artifacts.
-
-For face likeness, weight required eye color, gaze type, and living expression when they are central to the character. Use `1.35-1.45` for traits such as `misty gray-blue eyes`, `clear moist reflective eyes`, `calm restrained gaze`, or `bright catchlights in both eyes`. Use `1.20-1.30` for face shape, lip softness, blush, eyelid shape, and subtle makeup. Avoid pushing many facial traits to `1.55+`, because it can make the face stiff or artificial.
-
-### Portrait Composition Control
-
-When the user asks for a specific crop, include the crop early in the positive prompt and block conflicting crops in the negative prompt. Composition must be explicit for portrait generation because models often default to close-up or half-body images to preserve face detail.
-
-- For headshots: use `close-up portrait`, `face focus`, `head and shoulders`, and avoid full-body terms.
-- For bust or half body: use `bust shot`, `upper body`, `hands visible when needed`, and avoid full-body terms.
-- For three-quarter body: use `(three-quarter full body portrait:1.5)`, `show body from head to below knees`, `medium-long shot`, `full costume visible`, and add negatives such as `headshot`, `bust shot`, `half body only`, `cropped body`, `missing lower body`.
-- For full body: use `(full body:1.5)`, `feet visible`, `standing on visible ground`, `more distance from camera`, and block `close-up`, `portrait crop`, and `cropped feet`.
-
-When both face likeness and full-body composition matter, prefer `three-quarter full body` or `medium-long shot` over extreme full body, because it preserves more facial detail.
-
-### Portrait Negative Prompt Blocks
-
-For person-centered images, build the negative prompt from these blocks:
-
-1. Base quality failures: low quality, worst quality, blurry, out of focus, jpeg artifacts, noisy, oversaturated, overexposed.
-2. Image pollution: watermark, signature, text, logo, captions, UI elements, unwanted borders.
-3. Anatomy and face failures: bad anatomy, bad proportions, extra limbs, bad hands, extra fingers, missing fingers, fused fingers, distorted face, asymmetrical eyes, malformed eyes.
-4. Identity drift prevention: missing or incorrect versions of the character's must-keep traits, such as missing veil, ordinary face mask, wrong iris color, short hair, missing crown, missing gemstone, missing armor, modern clothes, wrong outfit category, or wrong material.
-5. Expression and face-life failures: dead eyes, dull eyes, empty stare, lifeless expression, blank expression, stiff face, doll face, mannequin, wax figure look, emotionless face, wrong emotion, overly smiling, seductive expression, or any expression that contradicts the reference.
-6. Crop and composition failures when relevant: headshot, close-up portrait, bust shot, half body only, cropped body, missing lower body, cropped feet, or wrong camera distance.
-
-Whenever a positive prompt uses a high-weight identity anchor, add a matching negative prompt that prevents omission or substitution. Examples:
+When one or more images are provided, assign each image a role before writing the prompt pack:
 
 ```text
-Positive: (translucent purple face veil:1.5)
-Negative: (missing veil:1.55), (ordinary face mask:1.45)
-
-Positive: (amethyst violet eyes:1.45)
-Negative: (wrong iris color:1.5), (black eyes:1.4), (blue eyes:1.35)
-
-Positive: (dark purple-gray layered feather pauldrons:1.5)
-Negative: (missing shoulder armor:1.55), (incorrect feather pauldrons:1.45)
+Image 1 controls face identity, expression, hair silhouette, and age impression.
+Image 2 controls costume structure and materials only.
+Image 3 controls pose only, not face, outfit, or background.
+Image 4 controls lighting style only.
+Image 5 controls background context only.
 ```
 
-For portraits, the negative prompt should not only prevent bad image quality; it should also close the most likely ways the character can drift away from the reference.
+If the user labels the images, preserve those roles. If roles are obvious from context, state the inferred roles. If role ambiguity could change the face, costume identity, or character ownership, ask a short clarification before producing the final prompt pack.
 
+Do not let one reference contaminate another role. A background reference must not change the face or outfit. A prop reference must not add logos, patterns, or materials to unrelated clothing. A style reference must not replace the locked character identity.
+
+### OpenAI Prompt Pack Contract
+
+For Character Model Mode, respond with this structure:
+
+```markdown
+**Mode**
+Character Model Mode - OpenAI image prompt pack
+
+**Reference image roles**
+[Declare each image role and what it must not control]
+
+**Character identity extraction**
+Face identity: ...
+Eye and expression identity: ...
+Hair and head silhouette: ...
+Costume and materials: ...
+Body, pose, and composition: ...
+Lighting and rendering style: ...
+Stable anchors: ...
+Variable or optional details: ...
+
+**OpenAI Image Prompt Pack**
+Prompt intent:
+Reference image roles:
+Character identity lock:
+Face and expression:
+Hair and head silhouette:
+Costume and materials:
+Body, pose, and action:
+Composition and camera:
+Lighting and rendering style:
+Background or scene context:
+Must preserve:
+Must avoid:
+Generation notes:
+```
+
+Write the prompt pack as complete natural language. Keep each field concise but explicit enough for OpenAI image generation. Do not use numeric weights or SD syntax.
+
+### Composition Control
+
+When the user asks for a specific crop, state it directly in `Prompt intent` and `Composition and camera`, then use `Must avoid` to block conflicting crops.
+
+- Headshot: request close-up portrait, face focus, head and shoulders; avoid full body or distant camera.
+- Bust or half body: request upper body with hands visible only when needed; avoid full-body framing if it weakens the face.
+- Three-quarter body: request head to below knees, full costume readability, and enough facial detail.
+- Full body: request feet visible, visible ground contact, straight or slight three-quarter body angle, and no cropped feet.
+
+When both face likeness and full costume matter, prefer a three-quarter or medium-long character reference over an extreme distant full-body view.
+
+### Must Avoid Rules
+
+Use `Must avoid` instead of a Stable Diffusion negative prompt. It should block:
+
+- face identity drift, wrong age impression, wrong eye color, dead eyes, blank expression, doll-like face, or exaggerated smile when inappropriate
+- hairstyle or silhouette changes, missing hair accessories, wrong headwear, or random new ornaments
+- costume simplification, wrong garment category, wrong material, missing signature accessory, modern clothing when not intended, or extra jewelry
+- crop failures such as missing feet, cropped body, wrong camera distance, or hidden hands when hands matter
+- source contamination such as copied background, logos, readable text, duplicated character, repeated same face in the background, or unrelated motifs spreading onto clothing
+
+For character images, the `Must avoid` field should prevent identity drift and reference contamination, not merely list generic quality problems.
 ## Scene Model Block
 
 Use this block for pure scene, environment, background, landscape, architecture, interior, city, room, location, or setting reproduction. The goal is to preserve the existing scene as a reusable Stable Diffusion scene prompt. Do not create a new scene, do not add major unseen story elements, and do not make people or characters the subject.
@@ -405,116 +414,59 @@ For items, the negative prompt should prevent object-category drift, broken geom
 
 ## Output Format
 
-When the user sends an image and the mode is clear, respond with this structure:
+When the user sends an image and the mode is clear, choose the format by mode.
 
-```markdown
-**Mode**
-Character Model Mode / Item Model Mode / Scene Model Mode
+For Character Model Mode, use the OpenAI prompt pack structure defined in the Character Model Block. Do not output `Positive prompt`, `Negative prompt`, CFG, sampler, SD weights, or tag-only comma stacks for character tasks.
 
-**Positive prompt**
-[comma-separated positive prompt]
-
-**Negative prompt**
-[comma-separated negative prompt]
-
-**Keyword breakdown**
-Identity target: character / item / scene
-Primary anchors: ...
-Weighted anchors: ...
-Composition: ...
-Style: ...
-Lighting: ...
-Color/mood: ...
-Stable anchors: ...
-Variable or optional details: ...
-Do not copy from references: ...
-
-**Optional parameter suggestions**
-Model/size/sampler/CFG: ...
-```
-
-If the user asks for a shorter answer, provide only positive and negative prompts.
+For Item Model Mode and Scene Model Mode, use the existing item/scene prompt structure unless the user asks for OpenAI-only output.
 
 If the mode is ambiguous, ask a concise clarification before writing prompts:
 
 ```markdown
-请选择模式：人物模型板块、物品模型板块，还是场景模型板块？
+Choose a mode: Character Model Mode, Item Model Mode, or Scene Model Mode?
 ```
 
-## Default Negative Prompts
+## Default Avoidance Guidance
 
-For Character Model Mode, start from this base and adapt it to the image:
+For Character Model Mode, do not use a Stable Diffusion negative prompt. Write a `Must avoid` field that blocks identity drift, reference contamination, crop failures, expression failures, costume simplification, unwanted text/logos, duplicated characters, and unrelated background transfer.
 
-```text
-low quality, worst quality, blurry, out of focus, jpeg artifacts, watermark, signature, text, logo, cropped, duplicate, deformed, distorted, bad anatomy, bad proportions, extra limbs, extra fingers, missing fingers, fused fingers, bad hands, malformed hands, distorted face, asymmetrical eyes, oversaturated, noisy, messy background
-```
-
-For Scene Model Mode, start from this base and adapt it to the image:
-
-```text
-low quality, worst quality, blurry, out of focus, jpeg artifacts, watermark, signature, text, logo, messy composition, cluttered scene, flat background, no depth, bad perspective, warped perspective, distorted architecture, impossible geometry, inconsistent scale, floating objects, duplicated structures, random objects, inconsistent style, wrong location type, wrong time of day, wrong weather, wrong color palette, overdecorated, oversaturated, people, person, portrait, face focus, close-up character, main character, detailed human figure
-```
-
-For Item Model Mode, start from this base and adapt it to the image:
-
-```text
-low quality, worst quality, blurry, out of focus, jpeg artifacts, watermark, signature, readable text, fake logo, incorrect logo, warped object, melted shape, broken silhouette, incorrect proportions, duplicated parts, missing parts, floating parts, impossible mechanism, wrong object type, wrong material, wrong colorway, overdecorated design, simplified design, cluttered background, cropped object, cut off item, wrong camera angle, harsh glare, no contact shadow, people, person, hands, face, model wearing the item, busy environment
-```
-
-For landscapes, products, architecture, abstract images, or pure scenes, remove anatomy-related negatives unless people or bodies are present and relevant.
+For Scene Model Mode and Item Model Mode, keep mode-appropriate failure prevention. If the user asks for OpenAI-only output, express those failures as natural-language `Must avoid` constraints instead of SD negative prompt syntax.
 
 ## Examples
 
-User: "Extract Stable Diffusion prompts from this portrait."
+User: "Extract an OpenAI image prompt pack from this portrait."
 
 Response:
 
 ```markdown
 **Mode**
-Character Model Mode
+Character Model Mode - OpenAI image prompt pack
 
-**Positive prompt**
-cinematic portrait of a young woman standing in a rainy city street at night, reflective wet pavement, neon signs, soft rim light, shallow depth of field, 85mm lens, natural skin texture, moody atmosphere, high detail, sharp focus
+**Reference image roles**
+Image 1 controls the character's face identity, expression, hair silhouette, outfit structure, and lighting mood.
 
-**Negative prompt**
-low quality, worst quality, blurry, out of focus, jpeg artifacts, watermark, signature, text, logo, bad anatomy, bad hands, extra fingers, distorted face, oversaturated, noisy
+**Character identity extraction**
+Face identity: young woman with soft oval face, gentle jawline, natural skin texture, and restrained expression.
+Eye and expression identity: focused reflective eyes, calm gaze, subtle mouth tension, not smiling broadly.
+Hair and head silhouette: shoulder-length dark hair with soft loose strands framing the face.
+Costume and materials: dark raincoat with simple collar and wet fabric highlights.
+Body, pose, and composition: upper-body portrait, centered in a rainy night street.
+Lighting and rendering style: cinematic night photography, neon rim light, wet reflections, shallow depth of field.
+Stable anchors: face shape, calm reflective gaze, dark hair silhouette, raincoat, rainy neon street mood.
+Variable or optional details: exact storefront signs, background pedestrians, rain intensity.
 
-**Keyword breakdown**
-Identity target: character
-Primary anchors: young woman, portrait, standing
-Weighted anchors: none
-Composition: centered composition, shallow depth of field
-Style: cinematic photo, night street photography
-Lighting: neon light, rim light, reflections
-Color/mood: cool colors, rainy, moody
-Stable anchors: young woman, rainy night street, neon reflections
-Variable or optional details: exact storefront signs, background pedestrians, rain intensity
-Do not copy from references: none
-```
-
-User: "Extract a scene reproduction prompt from this image."
-
-Response:
-
-```markdown
-**Mode**
-Scene Model Mode
-
-**Positive prompt**
-pure environment background, cinematic environment concept art of a narrow rain-soaked neon alley at night, deep one-point perspective, wet reflective pavement in the foreground, dense storefronts and glowing signs in the midground, dark high-rise silhouettes in the background, cluttered cables and pipes along the walls, blue and magenta neon reflections, humid rainy air, mist and light haze, detailed urban textures, coherent perspective, sharp focus
-
-**Negative prompt**
-low quality, worst quality, blurry, out of focus, jpeg artifacts, watermark, signature, readable text, logo, messy composition, flat background, no depth, bad perspective, warped perspective, distorted architecture, floating objects, random props, wrong time of day, dry pavement, people, person, portrait, face focus, main character
-
-**Keyword breakdown**
-Identity target: scene
-Primary anchors: narrow neon alley, wet pavement, storefronts, high-rise background
-Weighted anchors: narrow rain-soaked neon alley with deep perspective
-Composition: wide environment view, deep one-point perspective
-Style: cinematic environment concept art
-Lighting: blue and magenta neon light, rainy reflections
-Color/mood: cool night palette, humid, moody
-Stable anchors: narrow alley, wet reflective pavement, neon-lit storefront depth
-Variable or optional details: exact sign shapes, cable placement, distant building silhouettes
-Do not copy from references: readable text, logos, people as main subjects
+**OpenAI Image Prompt Pack**
+Prompt intent: Create a cinematic upper-body portrait preserving the character identity from Image 1.
+Reference image roles: Image 1 controls face identity, hair silhouette, outfit structure, and lighting mood.
+Character identity lock: Preserve the same soft oval face, calm reflective eyes, dark hair silhouette, and restrained expression.
+Face and expression: Keep the eyes alive with subtle catchlights and a focused gaze; keep the mouth relaxed with slight tension.
+Hair and head silhouette: Preserve the shoulder-length dark hair and loose face-framing strands.
+Costume and materials: Preserve the dark raincoat, simple collar, and wet fabric highlights.
+Body, pose, and action: Upper-body portrait, standing still, relaxed shoulders.
+Composition and camera: Centered portrait with shallow depth of field and visible rainy street context.
+Lighting and rendering style: Cinematic night lighting with soft neon rim light and wet pavement reflections.
+Background or scene context: Rainy city street at night, signs treated as unreadable light shapes.
+Must preserve: Face identity, eye expression, hair silhouette, raincoat, and rainy neon mood.
+Must avoid: Do not change the face, add a broad smile, crop the head, add readable text, duplicate the character, or copy unrelated background details.
+Generation notes: Prioritize facial identity and living expression over background complexity.
 ```

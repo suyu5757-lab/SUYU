@@ -1,6 +1,6 @@
 ---
 name: video-script-storyboard
-description: Turn AI video ideas, reference videos, story concepts, novel excerpts, or existing scripts into production-ready previsualization documents. Use when the user wants to create or evaluate an AI video script, judge whether a story can be visualized for AI film/short-drama/animation production, rewrite a script into visual camera language, build scene breakdowns, create storyboard outlines, generate detailed storyboard tables, or assess shot-level AI generation risks before image/video generation.
+description: Create, evaluate, and refine AI-video scripts, visualized scripts, scene breakdowns, storyboard outlines, and detailed storyboard tables. Use when the user provides an idea, reference, excerpt, partial script, or complete script and wants story structure, cinematic feasibility, camera-language rewriting, shot design, continuity planning, or AI-generation risk assessment before asset or video prompt production.
 ---
 
 # Video Script Storyboard
@@ -19,130 +19,6 @@ Use this skill to convert an AI video idea or script into a usable pre-productio
 
 Do not generate final image prompts, video prompts, assets, or editing projects unless the user explicitly asks for a follow-up. This skill owns the workflow from concept/script to executable storyboard.
 
-## Seedance 2.0 Video Generation Ground Rules
-
-When the target generator is Jimeng / Seedance 2.0, treat these rules as the default production baseline before writing or judging any storyboard.
-
-### Confirmed Practical Limits
-
-Use the current Jimeng Seedance 2.0 workflow limits unless the user provides a newer official interface or document:
-
-```text
-supported inputs: text, image, video, audio
-image input: up to 9 images, each under 30 MB
-image formats: jpeg, png, webp, bmp, tiff, gif
-video input: up to 3 videos, total duration 2-15s, each under 50 MB
-video formats: mp4, mov
-audio input: up to 3 audio files, total duration no more than 15s, each under 15 MB
-audio formats: mp3, wav
-mixed input limit: up to 12 uploaded reference files per generation
-generation duration: 4-15s
-visible production resolution: plan around 720P unless the user confirms another available option
-sound output: built-in sound effects / music may be generated
-```
-
-If a source conflicts with these limits, prefer the live Jimeng interface or official Jimeng / Seedance manual over secondary reporting.
-
-### Entry Mode Selection
-
-Choose the Seedance entry before building the shot table.
-
-```text
-首尾帧:
-    use when the user has only a first frame, last frame, and prompt
-    require approved first and last frames before generation
-
-全能参考:
-    use for mixed text, image, video, and audio references
-    require explicit @reference role mapping in the prompt
-
-智能多帧:
-    use when several key images should control visual continuity or beat changes
-    describe what each frame controls and when it appears
-
-video extension:
-    use when extending an existing clip
-    the selected generation duration should equal the added duration, not the total final duration
-
-video editing:
-    use when replacing, deleting, adding, or adjusting content inside an existing clip
-    describe the target edit area and what must remain unchanged
-```
-
-### Shot Duration Rules
-
-Plan shots with generation reliability in mind.
-
-```text
-4-6s:
-    default for high-control storyboard production
-    use for difficult action, hands, multi-subject interaction, identity-sensitive faces, props, or readable information
-
-7-10s:
-    use for slower action, atmosphere, simple camera movement, emotional beats, or scene continuity
-
-11-15s:
-    use only when action is simple, references are clear, and continuity matters more than precision
-    avoid for complex fighting, crowded interaction, fine hand work, or many story turns in one shot
-```
-
-For a 10-15s shot, write internal time beats such as `0-3s`, `3-6s`, `6-10s`, and `10-15s`. Each beat should define visible action, camera movement, emotion, sound, and reference use.
-
-### Prompt Mapping Rule
-
-Seedance 2.0 works best when every referenced asset has a declared job. Do not merely upload references and hope the model infers their roles.
-
-Use explicit references such as:
-
-```text
-@图片1 controls the main character identity and outfit.
-@图片2 controls the scene style and lighting.
-@视频1 controls camera movement and action rhythm.
-@音频1 controls music tempo, mood, sound design, or timbre.
-```
-
-For every Seedance storyboard shot, include:
-
-```text
-Seedance mode:
-Duration:
-Aspect ratio:
-Reference files:
-Reference role mapping:
-Time beats:
-Camera and motion plan:
-Audio plan:
-Continuity plan:
-Risk points:
-Fallback split:
-```
-
-### Storyboard Optimization Rules
-
-Use Seedance 2.0's stronger capabilities, but still reduce uncertainty.
-
-```text
-prefer clear subject-action-scene-sound instructions
-state whether a reference is for identity, style, action, camera, audio, first frame, last frame, or continuity
-keep one shot centered on one main story beat
-split long action if the shot needs many object contacts, hand operations, or character position changes
-mark readable text, UI, signs, documents, and exact typography for post-production unless the user accepts AI text risk
-for continuous motion, describe the transition explicitly instead of listing disconnected actions
-for multiple videos, describe the combination logic, such as inserting a transition between @视频1 and @视频2
-when no audio file exists, allow the shot to reference sound from a video reference if useful
-```
-
-### Compliance And Material Risk Gate
-
-Before writing Seedance prompts or final storyboard tables, flag and redesign risky materials.
-
-```text
-flag real-person likeness, voice, minors, private information, trademarks, copyrighted characters, and recognizable IP
-require original or authorized input materials for images, videos, audio, music, voices, dialogue, and visual designs
-keep platform AI labels or watermarks intact when publishing
-avoid prompts that imitate celebrities, protected film/game/anime characters, brand logos, or unauthorized personal likeness
-```
-
 ## Workflow Decision Tree
 
 First classify the user input.
@@ -159,13 +35,13 @@ if the user does not provide a script and only provides an idea, theme, mood, ge
     continue to feasibility judgment and storyboard workflow
 
 if the input is too vague:
-    proceed with beginner-safe assumptions and state them briefly
+    proceed with default production assumptions and state them briefly
 ```
 
-Beginner-safe assumptions:
+Default production assumptions:
 
 ```text
-15-30 seconds total project duration, not per-clip Seedance generation duration
+15-30 seconds total project duration
 9:16 vertical
 1 main character
 1 main scene
@@ -198,9 +74,27 @@ signature compositions
 logos, brands, or identifiable copyrighted content
 ```
 
+## Output Mode
+
+Select the output depth from the user's request.
+
+```text
+if the user asks for quick help, diagnosis, or direction:
+    output Input Type Judgment, Script/Story Judgment, and Next-Step Advice only
+
+if the user asks for a script rewrite or story improvement:
+    output Organized/Initial Script, Cinematic Feasibility Judgment, and Visualized Script
+
+if the user asks for a storyboard:
+    output Basic Production Elements, Scene Breakdown, Storyboard Outline, and Detailed Storyboard Table
+
+if the user asks for a full package or does not specify a narrower scope:
+    output the complete structure
+```
+
 ## Required Output Structure
 
-Unless the user requests a narrower result, output these sections in order:
+For a full package, output these sections in order:
 
 ```text
 1. Input Type Judgment
@@ -277,11 +171,17 @@ Plot summary:
 Main characters:
 Main scene(s):
 Key props:
+Protagonist desire:
+Obstacle:
+Turning point:
 Emotional curve:
+Visual hook:
+Ending image:
 Initial script body:
 ```
 
 Keep first-pass scripts production-friendly. Prefer one clear event, one emotional turn, and one memorable ending beat.
+For short AI-video scripts, prioritize a visible emotional change over complex worldbuilding.
 
 ## Step 3: Cinematic Feasibility Judgment
 
@@ -327,7 +227,6 @@ Use this conclusion format:
 ```text
 Cinematic feasibility: suitable / needs simplification / not recommended yet
 Difficulty: low / medium / high
-Beginner suitability: suitable / possible with simplification / not suitable as a first project
 
 Strengths:
 -
@@ -404,7 +303,7 @@ Instead of: she gets out of bed, walks to the door, and opens it.
 Use: she sits up; her foot touches the floor; her hand approaches the doorknob; she looks through the door crack.
 ```
 
-## Step 5: Beginner Difficulty Score
+## Step 5: Production Difficulty Score
 
 When useful, score the script 0-2 points for each category:
 
@@ -422,10 +321,10 @@ sound design complexity
 Interpretation:
 
 ```text
-0-4: beginner-friendly
+0-4: simple production
 5-8: medium difficulty
 9-12: difficult
-13+: not recommended for a first project
+13+: not recommended without simplification
 ```
 
 Report the score and the practical reason behind it.
@@ -552,22 +451,22 @@ Shot ID
 Scene ID
 Duration
 Aspect ratio
+Shot purpose
 Shot size
 Camera angle
 Camera movement
 Image description
+Subject focus
 Character action
 Character expression
 Dialogue/subtitle
 Sound design
 Props
 Scene
+Transition from previous shot
+Continuity notes
+Editing rhythm
 Generation method
-Seedance mode, when using Seedance 2.0
-Seedance duration, when using Seedance 2.0
-Reference role mapping, when using Seedance 2.0
-Time beats, when using Seedance 2.0
-Continuity plan, when using Seedance 2.0
 AI difficulty
 Risk points
 Optimization advice
@@ -580,11 +479,6 @@ text-to-image
 image-to-video
 first-last-frame video
 reference-video-driven
-Seedance 2.0 全能参考
-Seedance 2.0 首尾帧
-Seedance 2.0 智能多帧
-Seedance 2.0 video extension
-Seedance 2.0 video editing
 still image + post effect
 post-production composite
 ```
@@ -615,7 +509,6 @@ Output:
 
 ```text
 Overall production difficulty:
-Beginner feasibility:
 Shots to keep:
 Shots to simplify or remove:
 Parts to complete in post-production:
@@ -637,5 +530,3 @@ Recommended next step:
 ```
 
 Keep this checklist actionable and scoped to the current script.
-
-

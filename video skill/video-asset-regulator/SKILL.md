@@ -1,6 +1,6 @@
 ---
 name: video-asset-regulator
-description: Regulate AI video asset production after script and storyboard work. Use when Codex needs to read a video storyboard handoff, audit existing characters/scenes/props/style/audio assets, classify A/B/C asset priority, identify missing assets, route tasks to downstream skills such as video-scene-asset-builder, image-copy, image-explore, image-blending, and seedance-shot-packager, and summarize asset readiness before storyboard images or Seedance generation.
+description: Regulate AI video asset production after script and storyboard work. Use when Codex needs to read a video storyboard handoff, audit existing characters/scenes/props/style/audio assets, classify A/B/C asset priority, identify missing assets, require prop prompt QA before image generation, route tasks to downstream skills such as character-design-director, video-scene-asset-builder, prop-design-director, image-copy, image-explore, image-blending, and seedance-shot-packager, and summarize asset readiness before storyboard images or Seedance generation.
 ---
 
 # Video Asset Regulator
@@ -81,7 +81,7 @@ Use this default structure unless the user asks for a narrower result:
 
 1. Read the upstream storyboard handoff.
 2. Identify project type, aspect ratio, duration, style, and target generator.
-3. Extract required characters, scenes, props/items, style anchors, sound references, and special visual needs.
+3. Extract required characters, scenes, props/items, style anchors, sound references, and special visual needs. For scenes, extract production-design needs including layout, set dressing, material palette, lighting, camera zones, action space, blocking, prop placement zones, and continuity locks.
 4. Inspect available project assets when provided or accessible.
 5. Match required assets against available assets.
 6. Classify each asset as A, B, C, optional, or rejected.
@@ -98,9 +98,9 @@ Use this default structure unless the user asks for a narrower result:
 
 | Asset class | Regulator responsibility | Downstream executor |
 |---|---|---|
-| Character | Track master reference, identity rules, missing views/details | `image-copy`, `image-explore`, optional future character builder |
-| Scene | Identify required scenes, request scene triad workflow, track readiness | `video-scene-asset-builder` |
-| Prop / Item | Track item identity, missing views, interaction needs | `image-copy`, `image-explore`, `image-blending` |
+| Character | Track clean character design masters, identity rules, missing design views/details, continuity locks, and character readiness. Do not request lifestyle or shot `REF` images as character-design-stage outputs. | `character-design-director` |
+| Scene | Identify required scenes, extract scene production package requirements, track scene DNA, layout, set dressing, materials, lighting, camera zones, action space, blocking, prop placement zones, continuity locks, OpenAI Scene Prompt QA status, and scene readiness. Scene asset generation does not include asset fusion outputs. | `video-scene-asset-builder` |
+| Prop / Item | Track item identity, missing views, interaction needs, production design readiness, and fusion needs | `prop-design-director`, `image-copy`, `image-explore`, `image-blending` |
 | Style | Track global visual style, palette, and lighting system | regulator summary or reference |
 | Fusion | Decide which fusion tests are required | `image-blending` |
 | Seedance package | Decide when a shot is ready for packaging | `seedance-shot-packager` |
@@ -122,6 +122,17 @@ A-level examples:
 - key Seedance references
 - fusion tests needed for believable shots
 
+For character identity, distinguish clean design assets from story references:
+
+```text
+DES assets: clean white, off-white, or neutral light gray background; used for identity, outfit, necessary alternate views, expression, and reusable continuity.
+REF assets: lifestyle, mood, or shot-specific images with real backgrounds; used for scene feeling, pose, lighting, or story context only.
+```
+
+Do not mark a scene-like character image as `C001_DES_master_v01`. Rename or classify it as `C001_REF_...` unless it is isolated on a neutral design background.
+
+`REF` images are not generated inside the character asset stage. They may be inventoried as existing references or planned later as shot, scene, fusion, storyboard, or Seedance references, but the character-design output list should only request clean character design assets such as `DES`, `FACE`, `EXPR`, `COSTUME`, and `DETAIL`. Do not request `DES_three_quarter` or pose/action sheets by default; their reference value is usually too low for the generation cost.
+
 B-level assets need at least a clear reference or concise visual spec. Derived crops are allowed only when clarity and resolution are sufficient and the asset is not a core identity anchor.
 
 C-level assets are prompt-only background or mood details. Do not pre-generate them unless they later become visible or important.
@@ -133,7 +144,9 @@ Reject assets that conflict with story, style, continuity, safety, geometry, or 
 | Need | Route to |
 |---|---|
 | Script, visual rewrite, or storyboard revision | `video-script-storyboard` |
-| Scene triad intake, scene evaluation, camera grid, scene readiness | `video-scene-asset-builder` |
+| Character asset design, character bible, costume breakdown, expression/action planning, turnaround planning, OpenAI Image Prompt Pack production, or character readiness | `character-design-director` |
+| Scene triad intake, scene evaluation, Scene & Environment Production Package, OpenAI Scene Prompt QA, camera grid, action space, blocking map, prop placement zones, continuity locks, and scene readiness | `video-scene-asset-builder` |
+| Prop/item design bible, object identity locks, silhouette/structure/material/scale rules, required view/state planning, prop prompt packs, Prop Prompt QA Gate, interaction planning, and prop readiness audit | `prop-design-director` |
 | Extract reusable prompt from a character/item/scene image | `image-copy` |
 | Modify, expand, restage, correct, or vary an asset prompt | `image-explore` |
 | Place character in scene, item in scene, character holding item, or full fusion | `image-blending` |
@@ -157,6 +170,28 @@ Dependencies:
 Return expected:
 ```
 
+For scene tasks, include these additional fields when relevant:
+
+```text
+Scene ID:
+Story function:
+Environment priority: C / B / A / A+
+Required scene views:
+Set dressing needs:
+Material and surface needs:
+Lighting / atmosphere needs:
+Action space needs:
+Blocking needs:
+Prop placement zone needs:
+Continuity lock needs:
+Seedance scene risk:
+OpenAI Scene Prompt QA status:
+```
+
+Scene task packages must request environment assets only. Do not request character-scene fusion, item-scene fusion, full asset fusion, or fusion prompts as scene deliverables. If later fusion is needed, schedule it only after required character, scene, and prop/item base assets are complete.
+
+For A-level prop/item prompt work, require `prop-design-director` to return `Prompt approved`, `Prompt needs revision`, or `Prompt blocked` before any image generation. Only `Prompt approved` may advance to generation or downstream asset production. If the prompt needs revision, do not use the old prompt; route the rewritten prompt pack back through QA.
+
 Keep task packages concise and executable. Do not include hidden reasoning.
 
 ## Video Asset Special Rules
@@ -167,10 +202,10 @@ Preserve these rules from the legacy `video-asset-builder`:
 2. Every later Seedance reference must have an explicit role.
 3. A storyboard overview board is not a final keyframe or primary Seedance visual reference.
 4. Video assets must support multi-shot continuity, not only one attractive image.
-5. Scene assets must support camera angles, action space, character placement, and prop placement.
+5. Scene assets must support camera angles, action space, blocking logic, and prop placement zones, but must not include actual character-scene or item-scene fusion outputs.
 6. Character assets must preserve identity across shots.
 7. Prop assets must preserve scale, material, and interaction needs.
-8. Fusion tests are required when character, item, and scene must appear together.
+8. Fusion tests are required when character, item, and scene must appear together, but `BLEND_...` work belongs after the required character, scene, and prop/item base assets are complete and is not part of scene asset generation.
 9. Exact readable text, signs, UI, and labels should be reserved for post-production unless accepted.
 10. If a required A-level asset is missing, stop and report the missing item instead of marking the project ready.
 
@@ -190,6 +225,75 @@ Recommended next downstream tasks:
 
 Do not proceed if required A-level assets are missing.
 
+For character assets, include this readiness gate before marking a character ready:
+
+```text
+Character Readiness Gate:
+- master reference exists or is clearly planned
+- master reference is a clean design asset on white, off-white, or neutral light gray background
+- face identity anchors are defined
+- hair silhouette anchors are defined
+- costume layer breakdown exists
+- one canonical full-body design master exists or is planned for A-level characters
+- close-up face reference exists or is planned for A-level characters
+- side/back missing-view plan exists only when the storyboard needs those angles
+- expression range is defined
+- action and motion needs are defined in text; do not require a generated pose/action sheet by default
+- continuity locks and Must avoid constraints are defined
+- lifestyle or shot references are labeled as `REF` and do not replace `DES` assets
+- lifestyle or shot `REF` images are not counted as character-design-stage deliverables
+```
+
+
+For scene assets, include this readiness gate before marking a scene ready:
+
+```text
+Scene Readiness Gate:
+- scene priority is classified as C, B, A, or A+
+- A means shot-critical scene; A+ means sequence-critical or hero environment with repeated use, complex blocking, multi-direction coverage, or high continuity risk
+- main scene view exists or is clearly planned for B/A/A+ scenes
+- layout/top-down exists or the spatial limitation is explicitly stated
+- A-level scenes have 2-4 usable camera-angle views or a plan to generate them
+- A+ scenes have added reverse, left, right, wide, continuity map, set dressing board, material/lighting variants, or scene board when required
+- scene DNA is defined
+- set dressing and fixed anchors are defined
+- material palette and surface state are defined
+- lighting, weather, and atmosphere are defined
+- action space is defined when characters must perform in the scene
+- blocking map is defined when movement paths, entrances/exits, screen direction, or camera paths matter
+- prop placement zones are defined when important props later appear
+- continuity locks are defined for recurring or multi-shot scenes
+- OpenAI Scene Prompt QA is Approved before A-level scene image generation
+- scene deliverables do not include asset fusion images, fusion prompts, character entering environment, or prop inserted into environment
+```
+
+Route missing or uncertain scene readiness work to `video-scene-asset-builder`.
+Route missing or uncertain character readiness work to character-design-director.
+
+Route missing or uncertain prop/item design readiness work to `prop-design-director`. Use `prop-design-director` before Seedance packaging for A-level plot-driving props, close-up props, recurring props, or props a character must hold, wear, carry, use, open, activate, break, exchange, or inspect. Treat prop `STATE` and `SCALE` outputs as conditional; request generated state or scale assets only when the storyboard, interaction, or continuity risk requires them. Require A-level prop prompts to pass the `prop-design-director` Prop Prompt QA Gate before image generation.
+
+When character image prompts are requested, require an OpenAI Image Prompt Pack from `character-design-director`:
+
+```text
+Prompt intent:
+Reference image roles:
+Character identity lock:
+Face and expression:
+Hair and head silhouette:
+Costume and materials:
+Body, pose, and action:
+Composition and camera:
+Lighting and rendering style:
+Background or scene context:
+Must preserve:
+Must avoid:
+Generation notes:
+```
+
+For `DES_master`, `DES_side`, `DES_back`, face sheets, expression sheets, costume sheets, and detail sheets, require a plain white, off-white, or neutral light gray background. `DES_master` is the canonical full-body design image and replaces a separate front full-body sheet unless the user explicitly asks for both. Do not ask `character-design-director` to generate `DES_three_quarter`, pose/action sheets, lifestyle `REF`, or shot `REF` images as part of the character asset package; route shot-specific image needs later through shot planning, fusion, storyboard overview, or Seedance reference preparation when needed.
+
+Do not ask downstream character workflows for Stable Diffusion weights, tag stacks, LoRA, CFG, sampler, or a default `Positive prompt` / `Negative prompt` pair unless a future user explicitly requests a separate legacy SD format.
+
 ## Storyboard Overview Board Role
 
 Regulator does not generate the visual storyboard overview board. Prepare the brief after base assets are ready, then the user can send the brief and assets to external ChatGPT.
@@ -201,9 +305,10 @@ The returned board may help with shot order, shot size, motion reminders, and as
 Before routing to `seedance-shot-packager`, check:
 
 - required character assets are present
-- required scene assets are present
+- required scene assets are present, including layout, camera coverage, action space, blocking, prop placement zones, continuity locks, and OpenAI Scene Prompt QA status when required by scene priority
 - required prop/item assets are present
-- fusion tests are complete if needed
+- required character, scene, and prop/item base assets are complete before any `BLEND_...` fusion test is requested; fusion is not counted as a scene asset deliverable
+- fusion tests are complete if needed after base assets are ready
 - first/last or multi-frame assets exist when required
 - audio plan is clear when sound matters
 - no required A-level reference is missing
@@ -230,4 +335,3 @@ Downstream skills may define more specific names, but must not conflict with the
 ## Next Step Recommendation
 
 Finish each run with the smallest practical next step: one downstream task, one missing asset group, or one shot group ready for packaging.
-

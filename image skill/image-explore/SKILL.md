@@ -1,23 +1,23 @@
 ---
 name: image-explore
-description: Transform existing Stable Diffusion character, item, or scene prompts into new usable prompt concepts. Use Character Module to explore, redesign, evolve, invert, or originalize a character while avoiding direct cloning. Use Item Module to modify, vary, productize, stylize, age, simplify, upgrade, or originalize an object, prop, product, vehicle, weapon, furniture piece, food item, package, or tool while preserving selected object DNA. Use Scene Module to modify, expand, reduce, restage, or reimagine an existing environment prompt while preserving selected spatial DNA, camera viewpoint, composition, lighting, and scene usability for later fusion or compositing.
+description: Transform existing character, item, or scene prompts into new usable visual prompt concepts. Use Character Module to create OpenAI image generation prompt packs for same-character views, redesigns, evolutions, opposite characters, same-world new people, or fully originalized characters while avoiding direct cloning. Use Item Module to modify, vary, productize, stylize, age, simplify, upgrade, or originalize an object, prop, product, vehicle, weapon, furniture piece, food item, package, or tool while preserving selected object DNA. Use Scene Module to modify, expand, reduce, restage, or reimagine an existing environment prompt while preserving selected spatial DNA, camera viewpoint, composition, lighting, and scene usability for later fusion or compositing.
 ---
 
 # Image Explore
 
 ## Overview
 
-Transform an existing image-derived prompt, character prompt, item prompt, scene prompt, or visual concept into a new Stable Diffusion prompt concept.
+Transform an existing image-derived prompt, character prompt, item prompt, scene prompt, or visual concept into a new visual prompt concept. Character Module outputs OpenAI image generation prompt packs by default.
 
 ## Output Boundary
 
-This skill outputs prompt concepts, positive prompts, negative prompts, priority notes, variants, and size suggestions only. Do not generate, render, create, or edit image files unless the user explicitly asks for image generation or image editing in the same request.
+This skill outputs prompt concepts, OpenAI character prompt packs, priority notes, variants, and size suggestions only. Do not generate, render, create, or edit image files unless the user explicitly asks for image generation or image editing in the same request.
 
-If the user provides an image or asks for a visual transformation, return the transformed Stable Diffusion prompt text. Treat image generation as a downstream step outside this skill by default.
+If the user provides an image or asks for a visual transformation, return the transformed prompt text or OpenAI prompt pack. Treat image generation as a downstream step outside this skill by default.
 
 This skill has three independent modules:
 
-- **Character Module**: transform a reference character prompt into a new original character prompt. Preserve useful aesthetic DNA, but intentionally change enough identity-defining traits that the output becomes a new person rather than a reproduction of the reference.
+- **Character Module**: transform a reference character prompt into an OpenAI image generation prompt pack for the same character, a controlled redesign, or a new original character. Preserve useful aesthetic DNA while avoiding unintended cloning.
 - **Item Module**: transform a reference item prompt into a modified, expanded, simplified, productized, aged, stylized, upgraded, or originalized object prompt while preserving selected object DNA.
 - **Scene Module**: transform an existing scene, environment, background, location, or spatial prompt into a modified, expanded, reduced, restaged, or reimagined environment prompt while preserving selected spatial DNA.
 
@@ -27,7 +27,7 @@ Use this skill with `$image-copy` when the input is an image and no prompt has b
 
 ## Shared Output Requirement
 
-For Character Module, Item Module, and Scene Module, always include image size suggestions unless the user explicitly asks for only positive and negative prompts. Recommend sizes based on composition:
+For Character Module, Item Module, and Scene Module, always include image size suggestions unless the user explicitly asks for only the final prompt pack. Recommend sizes based on composition:
 
 - Portrait, bust, or upper-body character: `1024x1536`, `832x1216`, or another vertical ratio.
 - Full-body single character: `1024x1536` or `1216x1728`.
@@ -50,79 +50,74 @@ Before generating the final prompt, choose the correct module:
 
 ## Character Module
 
+Use Character Module when the user asks to modify, redesign, originalize, evolve, extend, or create a person, character, portrait, outfit, face, body, pose, or character identity.
+
+Character Module now produces OpenAI image generation prompt packs, not Stable Diffusion prompts. Do not output SD weights, LoRA tags, CFG, sampler, steps, checkpoint names, tag-only comma stacks, or a `Positive prompt` / `Negative prompt` pair for character work unless the user explicitly asks for a separate legacy SD version.
+
 ### Required Character Mode Choice
 
-Before generating the final character prompt, ask the user which exploration mode to use unless they already gave an unambiguous mode or direction. Keep the question short and offer exactly these five choices:
+Before generating the final character prompt pack, choose or ask for one mode unless the user already gave a clear direction:
 
-1. Soft Evolution - preserve the original mood while changing identity, outfit, or scene.
-2. Major Redesign - keep only a few visual DNA elements and greatly change face, role, costume, or era.
-3. Opposite Character - create a deliberate contrast such as holy to dangerous, cold to gentle, noble to wanderer.
-4. Same World, New Person - create another person from the same setting or faction without making the same character.
-5. Full Originalization - keep only broad art style or design language; make the person fully new.
+1. Same-Character Controlled View - preserve identity and create a missing view, crop, expression, pose, or costume-readable reference.
+2. Soft Evolution - preserve the original mood while changing identity, outfit, or scene lightly.
+3. Major Redesign - keep only a few visual DNA elements and greatly change face, role, costume, or era.
+4. Opposite Character - create a deliberate contrast such as holy to dangerous, cold to gentle, noble to wanderer.
+5. Same World, New Person - create another person from the same setting or faction without making the same character.
+6. Full Originalization - keep only broad art style or design language; make the person fully new.
 
-If the user says "completely different person", prefer Full Originalization. If the user says "same world", prefer Same World, New Person. If the user asks for a strong change but still connected to the reference, prefer Major Redesign.
+If the task comes from `character-design-director` to fill a missing view for an approved character, choose Same-Character Controlled View. If the user says "completely different person", choose Full Originalization. If the user says "same world", choose Same World, New Person.
 
-Load `references/transformation-modes.md` when applying a selected mode.
+Load `references/transformation-modes.md` when applying a selected mode if the file is available and relevant.
 
 ### Character Workflow
 
 1. Inspect the user's input.
-   - If the user supplied an image, first produce or request a source character prompt using `$image-copy` Character Model Mode.
-   - If the user supplied a positive prompt, negative prompt, or visual description, use it as the source.
-2. Ask for the exploration mode before final generation unless it is already clear.
+   - If the user supplied an image, first derive a source character description using `image-copy` Character Model Mode.
+   - If the user supplied an OpenAI prompt pack, character bible, or visual description, use it as the source.
+2. Select the exploration mode.
 3. Extract source visual DNA:
-   - Face and expression
-   - Hair
-   - Outfit and materials
-   - Accessories and props
-   - Role, archetype, or social position
-   - Mood and personality
-   - Scene and worldbuilding
-   - Composition, camera, and lighting
-   - Art style, rendering, and color language
+   - face and expression
+   - hair and head silhouette
+   - outfit and materials
+   - accessories and props
+   - role, archetype, or social position
+   - mood and personality
+   - scene and worldbuilding
+   - composition, camera, and lighting
+   - art style, rendering, and color language
 4. Decide what to preserve, mutate, replace, and block.
-5. Generate the new character concept and Stable Diffusion prompts.
-6. Add anti-copy negative prompt terms that prevent cloning the source character.
-7. Rank prompt priorities and assign weights for Stable Diffusion use:
-   - Identify the highest-priority identity anchors, scene anchors, composition anchors, lighting anchors, style/rendering anchors, and detail anchors.
-   - Separate must-preserve elements from optional descriptive details.
-   - Use weights only where they clarify generation priority; avoid over-weighting every phrase.
-   - Keep the strongest weights for the central transformation goal and key character identifiers. Do not solve character-scene, character-item, or full fusion inside Character Module.
-   - Recommended weight ranges:
-     - `1.45-1.55` for non-negotiable character generation goals.
-     - `1.30-1.45` for key identity anchors, signature hair/outfit traits, perspective, and lighting.
-     - `1.15-1.30` for supporting style, pose, materials, expression, and environmental details.
-     - Unweighted text for normal descriptive details.
-   - Order the final positive prompt from most important to least important:
-     1. Image type, medium, and transformation goal.
-     2. Character identity anchors and originality constraints.
-     3. Hair, face, eyes, outfit, body language, and accessories.
-     4. Optional background context, character composition, camera distance, and lighting.
-     5. Camera, rendering, texture, color, and detail quality.
-   - Order the negative prompt from most dangerous failure modes to least dangerous:
-     1. Quality failures.
-     2. Identity-copy or source-cloning failures.
-     3. Anatomy and face failures.
-     4. Scene integration and perspective failures.
-     5. Style drift, unwanted objects, and minor details.
+5. Generate the new character concept and OpenAI Image Prompt Pack.
+6. Use `Must avoid` to block source cloning, identity drift, wrong costume, wrong crop, reference contamination, and unwanted background transfer.
 
-Load `references/character-design-dimensions.md` when the redesign needs richer character variation or when the first concept feels too close to the source.
+### Same-Character Controlled View Rules
 
-### Character Originality Rules
+Use this mode only when the goal is the same approved character. Preserve face identity, eye character, age impression, hair silhouette, costume layer order, color hierarchy, body proportions, and signature accessories.
 
-Do not treat the reference as a face likeness target. Avoid preserving the exact face, exact outfit, exact identity, or exact named character unless the user explicitly asks for a light variant.
+Allowed changes:
+
+- camera crop or angle
+- expression within the approved emotional range
+- pose or action needed by the storyboard
+- lighting that matches the requested output
+- simple neutral background or scene context
+
+Do not redesign face, hairstyle, costume category, age impression, body type, or identity-defining accessories. State the reference image roles explicitly.
+
+### Originality Rules
+
+For modes other than Same-Character Controlled View, do not treat the reference as a face likeness target. Avoid preserving the exact face, exact outfit, exact identity, or exact named character unless the user explicitly asks for a light variant.
 
 For any mode stronger than Soft Evolution:
 
 - Change at least three identity-defining dimensions, such as face shape, eye expression, hairstyle, outfit category, profession, social role, age impression, era, faction, or body language.
 - Preserve style, color logic, motif language, worldbuilding logic, or lighting before preserving facial likeness.
-- Add negative terms against copying: `same face`, `identical character`, `copy of reference`, `clone`, `same outfit`, `same hairstyle`, and mode-specific drift terms.
+- Add `Must avoid` instructions against copying the source face, exact outfit, exact hairstyle, or exact identity.
 
 When the source may depict a real person, do not create a near likeness. Transform toward a fictional person with different facial structure and identity anchors.
 
 ### Character Output Format
 
-Respond in the user's language. For Chinese users, translate section labels naturally and keep useful Stable Diffusion tags in English.
+Respond in the user's language. For Chinese users, translate section labels naturally and keep OpenAI prompt fields in clear English or bilingual labels when useful.
 
 Use this structure:
 
@@ -133,24 +128,29 @@ Use this structure:
 **Exploration mode**
 [selected mode and one-sentence transformation intent]
 
+**Design decisions**
+Preserve: ...
+Change: ...
+Block: ...
+Reference image roles: ...
+
 **New character concept**
-[short original character concept]
+[short original or same-character concept]
 
-**Prompt priority and weights**
-1. Core generation goal: ...
-2. Character identity anchors: ...
-3. Optional background context anchors: ...
-4. Lighting, perspective, and camera anchors: ...
-5. Supporting details: ...
-
-**Positive prompt**
-[comma-separated prompt for the new original character, ordered from highest to lowest priority and using selective Stable Diffusion weights]
-
-**Negative prompt**
-[quality negatives plus anti-copy and identity-drift negatives, ordered from highest-risk failures to lower-risk failures]
-
-**Preserved elements**
-[style, motif, mood, color, lighting, composition, or worldbuilding elements kept]
+**OpenAI Image Prompt Pack**
+Prompt intent:
+Reference image roles:
+Character identity lock:
+Face and expression:
+Hair and head silhouette:
+Costume and materials:
+Body, pose, and action:
+Composition and camera:
+Lighting and rendering style:
+Background or scene context:
+Must preserve:
+Must avoid:
+Generation notes:
 
 **Changed elements**
 Face: ...
@@ -158,7 +158,7 @@ Hair: ...
 Outfit: ...
 Role: ...
 Mood: ...
-Scene: ...
+Scene/context: ...
 
 **Optional variants**
 1. ...
@@ -166,8 +166,7 @@ Scene: ...
 3. ...
 ```
 
-If the user asks for a shorter answer, provide only the selected mode, positive prompt, and negative prompt.
-
+If the user asks for a shorter answer, provide only the selected mode and the OpenAI Image Prompt Pack. Do not provide Stable Diffusion parameters.
 ## Item Module
 
 ### Item Module Purpose
@@ -486,3 +485,5 @@ Style: ...
 ```
 
 If the user asks for a shorter answer, provide only the selected mode, positive prompt, and negative prompt.
+
+

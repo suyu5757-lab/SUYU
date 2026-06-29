@@ -1,19 +1,19 @@
 ---
 name: image-blending
-description: Fuse character, item/object/product, and scene/environment prompts into one coherent Stable Diffusion prompt. Use when the user wants character-scene fusion, character-item interaction, item-scene placement, or full character-item-scene integration; including placing a character into a scene, making a character hold/wear/use an item, placing an object into an environment, combining all three sources, harmonizing style, matching camera perspective, determining placement/composition, inferring lighting and shadows, adding contact shadows, or preventing pasted-on/collage-looking fusion results.
+description: Fuse character, item/object/product, and scene/environment prompts into one coherent OpenAI image generation prompt pack. Use when the user wants character-scene fusion, character-item interaction, item-scene placement, or full character-item-scene integration; including placing a character into a scene, making a character hold/wear/use an item, placing an object into an environment, combining all three sources, harmonizing style, matching camera perspective, determining placement/composition, inferring lighting and shadows, adding contact shadows, or preventing pasted-on/collage-looking fusion results.
 ---
 
 # Image Blending
 
 ## Overview
 
-Combine prepared character, item, and scene prompts into one unified Stable Diffusion prompt. The goal is not to redesign the sources, but to make them feel like one coherent image through unified style, consistent camera perspective, clear placement, matching light, natural shadows, scale, occlusion, material interaction, and compositing control.
+Combine prepared character, item, and scene prompts into one unified OpenAI image generation prompt pack. The goal is not to redesign the sources, but to make them feel like one coherent image through unified style, consistent camera perspective, clear placement, matching light, natural shadows, scale, occlusion, material interaction, and compositing control.
 
 ## Output Boundary
 
-This skill outputs fusion plans, positive prompts, negative prompts, diagnosis, size suggestions, and optional prompt variants only. Do not generate, render, create, composite, or edit image files unless the user explicitly asks for image generation, image editing, or final image output in the same request.
+This skill outputs fusion plans, OpenAI fusion prompt packs, diagnosis, size suggestions, and optional prompt variants only. Do not generate, render, create, composite, or edit image files unless the user explicitly asks for image generation, image editing, or final image output in the same request.
 
-If the user provides images or asks to combine sources, return a unified Stable Diffusion prompt and fusion guidance. Treat actual image generation as a downstream step outside this skill by default.
+If the user provides images or asks to combine sources, return a unified OpenAI image prompt pack and fusion guidance. Treat actual image generation as a downstream step outside this skill by default.
 
 This skill supports four parallel fusion modules:
 
@@ -138,7 +138,7 @@ This skill handles fusion and light integration refinement:
 - Match camera angle, distance, perspective, crop, and scale.
 - Infer scene lighting and relight the character accordingly.
 - Add contact shadows, cast shadows, ambient occlusion, reflected light, and environmental overlap.
-- Produce a final positive prompt, negative prompt, and size suggestions.
+- Produce a final OpenAI fusion prompt pack, Must avoid constraints, and size suggestions.
 
 Do not perform major character redesign, item redesign, productization, item aging, or scene redesign inside this skill. If the user wants to substantially change the person, outfit, identity, role, object category, object design, location, layout, world, or environment before fusion, route that part to `$image-explore` first, then return to fusion.
 
@@ -241,7 +241,7 @@ Do not copy the reference person's face, identity, outfit, or background details
 1. Inspect inputs:
    - Choose Prompt-First, Image-First, or Mixed Input Route.
    - Selected fusion module.
-   - Character prompt, item prompt, scene prompt, negative prompt, or image-derived descriptions required by the module.
+   - Character prompt pack, item prompt, scene prompt, Must avoid constraints, or image-derived descriptions required by the module.
    - Optional reference images or user constraints.
 2. If prompts are supplied, treat them as editable drafts and preserve their intent unless overridden.
 3. If only images are supplied, derive character, item, and scene descriptions as needed before fusion.
@@ -272,9 +272,9 @@ Do not copy the reference person's face, identity, outfit, or background details
 16. Build lighting and shadow integration:
    - Infer light direction and intensity from the dominant scene or presentation context.
    - Add matching character illumination, item illumination, contact shadows, cast shadows, ambient occlusion, rim light, bounce light, reflections, and color spill when appropriate.
-17. Build final prompts:
-   - Positive prompt ordered from global image goal to character, item, scene, interaction, placement, lighting, shadow, camera, style, and quality.
-   - Negative prompt ordered from fusion failures to quality failures and unwanted drift.
+17. Build the final OpenAI fusion prompt pack:
+   - Order fields from global image goal to character, item, scene, interaction, placement, lighting, shadow, camera, style, and quality.
+   - Put fusion failures, quality failures, and unwanted drift into `Must avoid`.
 
 ## Module-Specific Workflows
 
@@ -314,7 +314,7 @@ Do not copy the reference person's face, identity, outfit, or background details
 
 ## Fusion Diagnosis
 
-Always include a concise fusion diagnosis unless the user asks for only positive and negative prompts. The diagnosis explains why the final prompt is structured the way it is.
+Always include a concise fusion diagnosis unless the user asks for only the final prompt pack. The diagnosis explains why the final prompt is structured the way it is.
 
 Check these areas:
 
@@ -511,98 +511,69 @@ Use environmental overlap to reduce pasted-on results when appropriate:
 
 Do not overuse occlusion if the user needs a clean character showcase.
 
-## Prompt Priority And Weights
+## Prompt Priority For OpenAI Image Models
 
-Use weights selectively. Do not weight every phrase.
+For any fusion module involving a character, output an OpenAI natural-language fusion prompt pack. Do not use Stable Diffusion weights, LoRA tags, CFG, sampler, steps, checkpoint names, tag-only comma stacks, or a `Positive prompt` / `Negative prompt` pair.
 
-Use explicit Stable Diffusion weight syntax only when the target tool supports it, such as `(phrase:1.3)` in compatible SD interfaces. For ChatGPT image creation, GPT Image, DALL-E, or unknown target tools, do not output explicit SD weight syntax by default; express priority through prompt order, clear wording, and the `Prompt priority and weights` explanation.
+Use priority through field order and clear wording:
 
-Recommended weight ranges:
-
-- `1.45-1.55`: non-negotiable fusion goals, chosen style authority, locked interaction, locked placement, full-body visibility, item visibility, crucial ground contact, or crucial item contact.
-- `1.30-1.45`: character identity anchors, item anchors, scene spatial anchors, matching camera/perspective, main lighting direction, contact shadow, correct scale chain.
-- `1.15-1.30`: supporting pose, materials, grip, wear/attachment, reflections, rim light, bounce light, atmosphere, color grading, foreground overlap.
-- No weight: ordinary quality tags, common atmosphere, broad medium words, and minor details.
-
-Positive prompt order:
-
-1. Unified image goal and chosen style authority.
+1. Unified image goal and style authority.
 2. Character identity and must-preserve character anchors.
-3. Item identity and must-preserve item anchors.
-4. Scene identity and must-preserve environment anchors.
+3. Item identity and must-preserve item anchors, when relevant.
+4. Scene identity and must-preserve environment anchors, when relevant.
 5. Interaction, placement, scale, crop, camera, and perspective.
 6. Lighting, shadow, contact, occlusion, material interaction, and atmosphere.
 7. Rendering, color, lens, and quality finish.
 
-Negative prompt order:
+For character fusion, `Must avoid` should block:
 
-1. Fusion/compositing failures.
-2. Camera, perspective, scale, and placement failures.
-3. Interaction, grip, contact, and surface failures.
-4. Lighting, shadow, material, reflection, and weathering failures.
-5. Source contamination and unwanted duplication failures.
-6. Character identity drift, item identity drift, anatomy failures, and object geometry failures.
-7. Scene drift, style drift, clutter, text, logos, and quality failures.
+- mismatched art style, inconsistent lighting, wrong perspective, wrong scale, floating character, floating item, missing contact shadow, pasted-on cutout edges, collage look, or no ambient occlusion
+- bad grip, fingers not wrapping around the item, object fused with hand, item replacing hand, strap floating above clothing, or item not following body perspective
+- face identity drift, wrong age impression, changed hairstyle, missing costume layer, missing signature accessory, duplicated main character, or repeated same face in the background
+- source contamination such as character background copied into the scene, item pattern spreading onto clothing, item branding spreading into the background, or scene props replaced by character/item imagery
 
-## Fusion Negative Prompt Library
+## OpenAI Character Fusion Prompt Pack
 
-Adapt this library to the selected module.
-
-### Shared Fusion Negatives
+When the selected module includes a character, use this output block:
 
 ```text
-mismatched art style, inconsistent rendering, inconsistent linework, mismatched lighting, wrong light direction, wrong shadow direction, no contact shadow, missing cast shadow, floating character, feet not touching ground, pasted-on character, cutout edges, collage, separate background, wrong perspective, mismatched camera angle, incorrect scale, giant character, tiny character, distorted ground plane, no ambient occlusion, harsh cutout outline, inconsistent color grading, character not integrated into environment, flat compositing, bad depth layering
+Prompt intent:
+Reference image roles:
+Fusion module:
+Style authority:
+Character identity lock:
+Item identity lock:
+Scene identity lock:
+Interaction and contact:
+Placement, scale, and camera:
+Lighting, shadows, and material integration:
+Composition and depth:
+Must preserve:
+Must avoid:
+Generation notes:
 ```
 
-### Character-Scene Negatives
+Set irrelevant fields to `none`. For Character-Scene Fusion, `Item identity lock` is `none`. For Character-Item Fusion without a scene, `Scene identity lock` is minimal context or `none`.
 
-```text
-floating character, feet not touching ground, no contact shadow under feet, character pasted onto background, wrong character scale, giant character, tiny character, mismatched camera angle, mismatched horizon line, character source background copied into scene, scene props replaced by character imagery, character not integrated into environment
-```
+### Reference Role Control For Fusion
 
-### Character-Item Negatives
+Reference images are not automatic identity or style targets. Apply only the role assigned by the user or inferred from the task:
 
-```text
-floating item, item not held, item not worn, bad grip, fingers not wrapping around object, object fused with hand, fingers clipping through object, item replacing hand, missing item, wrong item scale, oversized item, tiny item, duplicated item, item pasted onto character, item not following body perspective, no contact shadow between hand and item, strap floating above clothing, item identity drift, broken object geometry, deformed fingers around item
-```
+- Character reference: controls face, hair, body type, outfit, expression, and locked traits only.
+- Item reference: controls object category, silhouette, proportions, structure, material, colorway, and state only.
+- Scene reference: controls location, layout, scale, lighting, camera angle, and atmosphere only.
+- Pose reference: controls posture, gesture, balance, and limb placement only.
+- Placement reference: controls screen position, scale, foreground/midground/background layer, contact surface, and crop only.
+- Lighting reference: controls light direction, softness, contrast, shadow behavior, bounce light, rim light, and color spill only.
+- Style reference: controls rendering method, palette, texture density, linework, and finish only.
 
-### Item-Scene Negatives
-
-```text
-floating object, object not resting on surface, no contact shadow under object, pasted-on object, product photo cutout, white-background object in scene, wrong object scale, giant product, tiny unreadable object, mismatched perspective, mismatched lighting, wrong reflection, no surface interaction, object clipping through table or floor, item not integrated into environment, inconsistent material weathering, item becoming generic background clutter
-```
-
-### Character-Item-Scene Full Fusion Negatives
-
-```text
-item not held, item floating near character, item pasted onto hand, object fused with fingers, fingers clipping through object, missing item, wrong item scale relative to character, wrong character scale relative to scene, inconsistent scale chain, oversized item, tiny item, duplicated item, item replacing hand, bad grip, no contact shadow between hand and item, no contact shadow under character, floating character, floating item, mismatched lighting between character and item, mismatched lighting between subject and scene, character and item separate from background, pasted-on subject, collage look, wrong perspective, item becoming background prop, item pattern spreading onto clothing, character source background copied into scene
-```
-
-Block source contamination and unwanted duplication when needed:
-
-```text
-duplicated main character, duplicated hero item, repeated character on posters, repeated item on posters, main character printed on background banners, item branding spreading into background, character source background copied into scene, item source background copied into scene, character motifs spreading into environment, item patterns spreading onto character clothing, scene props replaced by character or item imagery, repeated same face in background, unwanted character clones, unwanted object duplicates, background identity drift
-```
-
-Add normal quality and anatomy negatives when needed:
-
-```text
-low quality, worst quality, blurry, out of focus, jpeg artifacts, noisy, oversaturated, watermark, signature, text, logo, bad anatomy, bad hands, extra fingers, missing fingers, distorted face, malformed limbs
-```
-
-Add object quality negatives when needed:
-
-```text
-warped object, melted object, broken silhouette, incorrect proportions, missing parts, duplicated parts, impossible mechanism, wrong material, wrong colorway, fake logo, readable gibberish text, harsh glare, bad reflections
-```
-
-For pure character-in-scene prompts, avoid negative terms that remove the character, such as `people`, `person`, or `main character`, unless the user wants an empty scene.
+State what each reference controls and what it must not control. Do not copy an unrelated person's face, outfit, background, or identity from a pose, lighting, placement, or style reference.
 
 ## Output Format
 
-Respond in the user's language. For Chinese users, translate section labels naturally and keep useful Stable Diffusion tags in English.
+Respond in the user's language. For Chinese users, translate section labels naturally while keeping the OpenAI prompt contract readable.
 
-When decisions are missing, ask concise clarification questions first and do not generate the final prompt yet.
+When decisions are missing, ask concise clarification questions first and do not generate the final prompt pack yet.
 
 When ready, use this structure:
 
@@ -634,20 +605,21 @@ Camera consistency: ...
 Scale chain: ...
 Contact and occlusion: ...
 
-**Prompt priority and weights**
-1. Core fusion goal: ...
-2. Character anchors: ...
-3. Item anchors: ...
-4. Scene anchors: ...
-5. Interaction/contact anchors: ...
-6. Placement, camera, and scale anchors: ...
-7. Lighting, shadow, material, and atmosphere anchors: ...
-
-**Positive prompt**
-[comma-separated final fusion prompt]
-
-**Negative prompt**
-[fusion negatives plus adapted quality, anatomy, style, and scene-drift negatives]
+**OpenAI Character Fusion Prompt Pack**
+Prompt intent:
+Reference image roles:
+Fusion module:
+Style authority:
+Character identity lock:
+Item identity lock:
+Scene identity lock:
+Interaction and contact:
+Placement, scale, and camera:
+Lighting, shadows, and material integration:
+Composition and depth:
+Must preserve:
+Must avoid:
+Generation notes:
 
 **Suggested size**
 [recommended resolution and reason]
@@ -658,13 +630,7 @@ Contact and occlusion: ...
 3. ...
 ```
 
-For Character-Scene Fusion, set `Item source` and item-specific fields to `none`.
-
-For Character-Item Fusion, set `Scene source` to minimal context unless a background is supplied. Focus the diagnosis on interaction, grip/wear/contact, item scale, and character identity protection.
-
-For Item-Scene Fusion, set `Character source` to `none`. Focus the diagnosis on object placement, surface contact, item scale, material/weather interaction, and scene belonging.
-
-For Character-Item-Scene Full Fusion, include all fields and explicitly describe the character-item interaction before the scene placement.
+For Item-Scene Fusion with no character, the existing item/scene prompt style may be used, but avoid SD-only parameters unless the user explicitly asks for them.
 
 If the user asks for a shorter answer, provide only:
 
@@ -681,19 +647,15 @@ If the user asks for a shorter answer, provide only:
 **Placement**
 ...
 
-**Positive prompt**
-...
-
-**Negative prompt**
+**OpenAI Character Fusion Prompt Pack**
 ...
 
 **Suggested size**
 ...
 ```
-
 ## Size Suggestions
 
-Always include size suggestions unless the user explicitly asks for only positive and negative prompts.
+Always include size suggestions unless the user explicitly asks for only the final prompt pack.
 
 - Close-up or bust character in scene: `1024x1536` or `832x1216`.
 - Three-quarter or full-body single character in scene: `1024x1536`, `1216x1728`, or `1152x1536`.
@@ -707,3 +669,5 @@ Always include size suggestions unless the user explicitly asks for only positiv
 - Square composition, avatar, poster study, or compact concept: `1024x1024`.
 
 Choose a size that supports the requested placement, body crop, item visibility, interaction detail, and amount of environment visible.
+
+

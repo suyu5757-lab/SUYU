@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Video Character Assets",
+  "type": "object",
+  "required": ["characters"],
+  "properties": {
+    "characters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "priority"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable character ID, such as C001."
+          },
+          "name": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["A", "B", "C", "Reject"]
+          },
+          "role": {
+            "type": "string"
+          },
+          "story_function": {
+            "type": "string"
+          },
+          "relevant_shots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "character_bible": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "face_identity_anchors": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "hair_silhouette_anchors": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "costume_design_breakdown": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "body_and_motion_language": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "required_assets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Asset type keys required by the project, such as master_reference, face_closeup, expression_sheet, costume_breakdown, side_view, or back_view."
+          },
+          "deferred_ref_needs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Lifestyle, mood, or shot REF images needed later outside the character design stage."
+          },
+          "available_assets": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "required": ["type"],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "asset_role": {
+                      "type": "string",
+                      "description": "REF may be inventoried as an existing external reference, but character-design-stage generation should only request DES, FACE, EXPR, COSTUME, or DETAIL. Pose/action needs should be written as text unless a later downstream shot workflow requires a specific image.",
+                      "enum": ["DES", "REF", "FACE", "EXPR", "COSTUME", "DETAIL"]
+                    },
+                    "background_type": {
+                      "type": "string",
+                      "enum": ["white", "off_white", "neutral_gray", "transparent", "simple_neutral", "lifestyle_scene", "shot_scene", "unknown"]
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["approved", "usable", "draft", "rejected"]
+                    },
+                    "notes": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              ]
+            }
+          },
+          "continuity_locks": {
+            "type": "object",
+            "properties": {
+              "must_preserve": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "may_vary": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "story_state_changes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "forbidden_drift": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          "reference_image_roles": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "required": ["image", "role"],
+                  "properties": {
+                    "image": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "description": "What this image controls, such as face identity only, costume only, pose only, lighting only, or background only."
+                    },
+                    "must_not_control": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              ]
+            }
+          },
+          "openai_image_prompt_pack": {
+            "type": "object",
+            "required": [
+              "prompt_intent",
+              "character_identity_lock",
+              "costume_and_materials",
+              "must_preserve",
+              "must_avoid",
+              "generation_notes"
+            ],
+            "properties": {
+              "prompt_intent": {
+                "type": "string"
+              },
+              "reference_image_roles": {
+                "type": "string"
+              },
+              "character_identity_lock": {
+                "type": "string"
+              },
+              "face_and_expression": {
+                "type": "string"
+              },
+              "hair_and_head_silhouette": {
+                "type": "string"
+              },
+              "costume_and_materials": {
+                "type": "string"
+              },
+              "body_pose_and_action": {
+                "type": "string"
+              },
+              "composition_and_camera": {
+                "type": "string"
+              },
+              "lighting_and_rendering_style": {
+                "type": "string"
+              },
+              "background_or_scene_context": {
+                "type": "string"
+              },
+              "must_preserve": {
+                "type": "string"
+              },
+              "must_avoid": {
+                "type": "string"
+              },
+              "generation_notes": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "must_avoid": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "generation_notes": {
+            "type": "string"
+          },
+          "drift_risks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "negative_prompt_locks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommended_downstream_tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
