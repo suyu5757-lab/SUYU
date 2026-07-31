@@ -11,6 +11,8 @@ Use this skill for production-type character assets in an AI video pipeline. Bui
 
 This skill is normally called by `video-asset-regulator`. It does not design scenes or independent props, produce final images, write complete fusion prompts, package Seedance shots, or generate final video.
 
+When the task comes from the regulated video pipeline, read `video-asset-regulator/references/video-production-handoff-contract.md`. Prompt approval does not authorize image generation. Return approved prompts to the regulator so it can ask the user to choose Codex `$imagegen`, external ChatGPT, or deferred generation.
+
 Default all character image prompts to OpenAI natural-language prompt packs, especially GPT Image 2 when the user names it. Do not output model-specific parameter recipes or paired legacy prompt formats.
 
 ## Output Boundary
@@ -432,6 +434,38 @@ Return to video-asset-regulator:
 
 After two unsatisfactory generated attempts for the same character asset target, stop incremental prompt edits and rebuild the prompt pack from the character bible, face anchors, hair silhouette, costume breakdown, and observed failures. The rebuilt prompt must pass Character Prompt QA before another generation attempt.
 
+After `Decision: Approved`, return the prompt pack to `video-asset-regulator` with `Generation choice status: user-confirmation-required`. Do not invoke an image tool from this skill. A materially revised or rebuilt prompt requires a new user generation choice.
+
+## Generated Character Image QA
+
+Run this QA when an image returns from Codex `$imagegen` or external ChatGPT. Treat both sources identically and do not mark the character ready from execution alone.
+
+```text
+Generated Character Image QA:
+Character ID:
+Asset checked:
+Generation ID:
+Prompt version:
+Generation source: codex-imagegen / external-chatgpt
+Saved project path:
+Attempt number:
+Decision: Approved / Needs revision / Reject and rebuild prompt
+Identity:
+Face imperfections:
+Hair silhouette:
+Costume:
+Body proportions:
+Background compliance:
+Continuity:
+Failures:
+Production risks:
+Required next action:
+Prompt action: keep / revise / rebuild
+Return to video-asset-regulator:
+```
+
+An approved result may return to regulator for Asset Registration. A revision result stays `revision-required`. After two unsatisfactory attempts, rebuild from the character bible and rerun Prompt QA; do not reuse the previous generation authorization.
+
 ## Character Board Plan
 
 Plan boards as layout/compositing tasks only. Do not ask an image model to redraw or reinterpret the character board.
@@ -499,13 +533,13 @@ Return expected: for video fusion, regulator creates a `video-fusion-production-
 
 Before marking a character ready, check:
 
-- master reference exists or is clearly planned
+- master reference exists; if it is only planned, readiness remains partial
 - master reference uses a plain white, off-white, or neutral light gray background
 - face identity anchors are defined
 - hair silhouette anchors are defined
 - costume layer breakdown exists
-- one canonical full-body design master exists or is planned for A-level characters
-- close-up face reference exists or is planned for A-level characters
+- one canonical full-body design master exists for A-level characters; a plan alone remains partial
+- close-up face reference exists for A-level characters; a plan alone remains partial
 - side/back missing-view plan exists only when the storyboard needs those angles
 - expression range is defined
 - action and motion needs are defined in text; do not require a generated pose/action sheet by default
@@ -519,6 +553,8 @@ Before marking a character ready, check:
 - no scene-like lifestyle image is being treated as the only A-level design master
 
 If required A-level conditions are missing, report the character as blocked or partial and return missing items to regulator.
+
+An asset that is only planned is `partial`, not `ready`. Mark an A-level character ready only when the required project image files exist, Generated Character Image QA is `Approved`, and regulator can create Asset Registrations.
 
 ## Return Report To Regulator
 
@@ -540,6 +576,9 @@ Fusion readiness:
 Relevant shots unlocked:
 Relevant shots still blocked:
 User confirmation needed:
+Generation choice status:
+Latest generation ID:
+Generated image QA status:
 ```
 
 ## Script Resource

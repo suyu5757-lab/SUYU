@@ -50,6 +50,7 @@ Approved prop/item assets:
 Approved fusion assets:
 First/last frame assets:
 Audio references:
+Approved Asset Registration IDs:
 Known risks:
 Missing or blocked assets:
 Required output:
@@ -149,11 +150,16 @@ Screen direction and eyeline should protect how the shot connects to adjacent sh
 Every package must include:
 
 ```text
+Director Package ID:
+Upstream Regulator Package ID:
 Shot ID:
+Scene ID:
 Duration:
 Aspect ratio:
 Shot objective:
+Emotional beat:
 Visual style authority:
+Approved Asset Registration IDs:
 Reference mapping:
 Visual action:
 Camera:
@@ -164,6 +170,8 @@ Avoid:
 Seedance mode recommendation:
 Fallback strategy:
 ```
+
+If a required regulator package, approved asset registration, or A-level reference is missing, label the director package `provisional`, return the gap to `video-asset-regulator`, and do not present it as ready for final platform packaging.
 
 Keep the final prompt action-centered, reference-role-centered, and edit-aware. Avoid multi-action prompts when a split shot would be more reliable.
 
@@ -202,6 +210,8 @@ Return to regulator or packager:
 ```
 
 Approve only when the clip preserves identity, scene, prop, lighting, movement, style, and any required spoken dialogue well enough to be edited with adjacent shots. If the clip is visually attractive but cannot cut into the sequence, do not approve it as final.
+
+After Generated Video QA, always return the decision to `video-asset-regulator` so project readiness and attempt history can be updated. `seedance-shot-packager` does not approve generated video.
 
 ## Retry / Split Decision
 

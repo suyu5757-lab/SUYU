@@ -15,6 +15,8 @@ This skill outputs prompts, keyword breakdowns, mode decisions, and parameter su
 
 If the user provides an image, analyze it and return prompt text or a prompt pack. Treat image generation as a downstream step outside this skill by default.
 
+For work routed from `video-asset-regulator` or another regulated video-production skill, output the OpenAI prompt pack only and return it to regulator. Do not invoke image generation. Regulator must run Prompt QA as required and ask the user to choose Codex `$imagegen`, external ChatGPT, or deferred generation.
+
 This skill has three operating modes:
 
 - **Character Model Mode**: reproduce a person-centered reference image as an OpenAI Image Prompt Pack with explicit reference roles and identity locks.

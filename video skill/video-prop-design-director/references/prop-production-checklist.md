@@ -39,18 +39,18 @@ Plan `BLEND_Pxxx_...` when the final shot needs character-item, item-scene, or f
 
 ## Audit Status Labels
 
-Ready: all required outputs exist or are clearly planned, and no A-level blockers remain.
+Ready: all required project files exist, Generated Prop Image QA is Approved, regulator can create Asset Registrations, and no A-level blockers remain. If any required output is only planned, status remains partial.
 Needs design: identity, silhouette, structure, material, or state is underspecified.
 Needs detail: master exists but small structure/material/readability is not production-safe.
 Needs scale: item size cannot be trusted across character or scene use.
-Needs fusion: item is interactive or scene-dependent and needs later `image-blending` tests after character, scene, and prop base assets are complete.
+Needs fusion: item is interactive or scene-dependent and needs regulator-controlled `video-fusion-production-director` work after character, scene, and prop base assets are approved.
 Needs user confirmation: story function, text/logo policy, exact state, or object category is ambiguous.
 Reject: asset conflicts with story, style, continuity, geometry, scale, safety, or production use.
 ## Prop Prompt QA Checklist
 
 Use this checklist before approving any A-level prop prompt for generation.
 
-- Prompt uses OpenAI Image / Image 2 natural-language fields, not Stable Diffusion parameter syntax.
+- Prompt uses OpenAI Image / Image 2 natural-language fields without model-specific parameter syntax.
 - Required prompt fields are present: intent, reference roles, identity, silhouette, structure, materials, color/marking policy, state, scale, camera, lighting, background, preserve, avoid, generation notes, and size.
 - Prop identity matches the story role and cannot drift into a different object category.
 - Silhouette, structure, material, condition, and scale are specific enough for generation.

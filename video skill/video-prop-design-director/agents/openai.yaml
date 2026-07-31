@@ -1,4 +1,4 @@
 interface:
   display_name: "Video Prop Design Director"
-  short_description: "Design and audit video-ready prop assets"
-  default_prompt: "Use $video-prop-design-director to create or audit production-ready prop and item assets for my AI video workflow."
+  short_description: "Design and QA video-ready prop assets and prompt packs"
+  default_prompt: "Use $video-prop-design-director to create or audit prop assets and OpenAI prompt packs, then return approved prompts to video-asset-regulator before any image generation."

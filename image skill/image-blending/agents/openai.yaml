@@ -1,4 +1,4 @@
 interface:
   display_name: "Image Blending"
-  short_description: "Blend characters, items, and scenes into coherent SD prompts"
-  default_prompt: "Use $image-blending to fuse my character, item, and/or scene sources into one unified Stable Diffusion prompt with matching style, placement, lighting, contact, and shadows."
+  short_description: "Build coherent OpenAI image fusion prompt packs"
+  default_prompt: "Use $image-blending to fuse my character, item, and scene sources into one OpenAI natural-language prompt pack with controlled placement, lighting, contact, and shadows."

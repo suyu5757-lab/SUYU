@@ -11,6 +11,8 @@ Use this skill for production-type scene assets in an AI video pipeline. Evaluat
 
 This skill is normally called by `video-asset-regulator`. It does not write scripts, design characters or props, produce final fusion prompts, package Seedance shots, or generate final video.
 
+When the task comes from the regulated video pipeline, read `video-asset-regulator/references/video-production-handoff-contract.md`. Prompt approval does not authorize image generation. Return approved prompts to regulator for the required user choice between Codex `$imagegen`, external ChatGPT, or deferred generation.
+
 ## Output Boundary
 
 Produce:
@@ -435,6 +437,43 @@ Return to video-asset-regulator:
 
 After two unsatisfactory generated attempts for the same scene asset target, stop incremental prompt edits and rebuild the prompt from the scene DNA, spatial layout needs, set dressing plan, material plan, lighting plan, camera requirements, action-space needs, and observed failures. The rebuilt prompt must pass Scene Prompt QA before another generation attempt.
 
+After `Decision: Approved`, return the prompt pack to `video-asset-regulator` with `Generation choice status: user-confirmation-required`. Do not invoke an image tool from this skill.
+
+## Generated Scene Image QA
+
+Run this QA for images returned from Codex `$imagegen` or external ChatGPT:
+
+```text
+Generated Scene Image QA:
+Scene ID:
+Asset checked:
+Generation ID:
+Prompt version:
+Generation source: codex-imagegen / external-chatgpt
+Saved project path:
+Attempt number:
+Decision: Approved / Needs revision / Reject and rebuild prompt
+Scene DNA:
+Spatial layout:
+Fixed anchors:
+Set dressing:
+Materials and surface state:
+Lighting and atmosphere:
+Camera usability:
+Action space:
+Blocking:
+Prop placement zones:
+Continuity:
+Character or prop contamination:
+Failures:
+Production risks:
+Required next action:
+Prompt action: keep / revise / rebuild
+Return to video-asset-regulator:
+```
+
+Do not approve a scene `DES` asset that contains a specific character, integrated plot prop, grid, panel, label, watermark, or accidental fusion. After two unsatisfactory attempts, rebuild the scene prompt, rerun Scene Prompt QA, and require a new user generation choice.
+
 ## Downstream Task Package Format
 
 When routing onward for scene-only work, output:
@@ -461,9 +500,9 @@ Do not ask downstream scene tasks to output character-scene fusion, item-scene f
 
 Before marking a scene ready to leave the scene asset stage, check:
 
-- main view exists or is clearly planned
+- main view exists; if it is only planned, readiness remains partial
 - layout/top-down reference exists or limitation is stated
-- at least 2 usable camera angles exist for A-level recurring scenes
+- at least 2 usable camera angles exist for A-level recurring scenes; a generation plan alone remains partial
 - A+ scenes include additional reverse/left/right/wide or continuity coverage when required
 - fixed anchors are clear
 - set dressing is clear enough for the storyboard
@@ -478,6 +517,8 @@ Before marking a scene ready to leave the scene asset stage, check:
 - Scene Prompt QA status is Approved before any A-level scene image generation
 
 If any required A-level condition is missing, report it to regulator. This gate is a scene handoff gate only; it does not produce fusion plans or fusion prompts.
+
+An asset that is only planned is `partial`, not `ready`. Mark an A-level or A+ scene ready only when the required project image files exist, Generated Scene Image QA is `Approved`, and regulator can create Asset Registrations.
 
 ## Return Report To Regulator
 
@@ -501,6 +542,9 @@ Post-scene handoff readiness:
 Relevant shots unlocked:
 Relevant shots still blocked:
 User confirmation needed:
+Generation choice status:
+Latest generation ID:
+Generated scene image QA status:
 ```
 
 If later character-scene, item-scene, or full asset integration is required, report only that base scene assets are ready for regulator review and include integration readiness notes. Do not provide fusion content in this skill; regulator routes video integration to `video-fusion-production-director`.

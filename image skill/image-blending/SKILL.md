@@ -15,6 +15,8 @@ This skill outputs fusion plans, OpenAI fusion prompt packs, diagnosis, size sug
 
 If the user provides images or asks to combine sources, return a unified OpenAI image prompt pack and fusion guidance. Treat actual image generation as a downstream step outside this skill by default.
 
+This skill is for generic, non-regulated OpenAI image fusion support. For video-production character-scene, character-item, item-scene, keyframe, first-last-frame, or full fusion work, return the need to `video-asset-regulator`; regulator routes it to `video-fusion-production-director`. Do not invoke image generation inside the regulated video pipeline. After Prompt QA, regulator must ask the user to choose Codex `$imagegen`, external ChatGPT, or deferred generation.
+
 This skill supports four parallel fusion modules:
 
 - **Character-Scene Fusion**: place a character into an environment.

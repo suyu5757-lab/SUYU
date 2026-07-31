@@ -11,6 +11,8 @@ Use this skill as the video-production fusion executor controlled by `video-asse
 
 This skill is not the top-level controller. It must be invoked from a regulator task package or clearly marked provisional when used without one. It does not replace `image-blending` for general image-compositing requests; it adds video-specific production design, QA, and Seedance readiness rules.
 
+When regulator-controlled work is received, read `video-asset-regulator/references/video-production-handoff-contract.md`. Prompt approval does not authorize generation. Return approved fusion prompts to regulator for the required user choice between Codex `$imagegen`, external ChatGPT, or deferred generation.
+
 ## Output Boundary
 
 Produce:
@@ -180,7 +182,7 @@ Generation notes:
 Suggested size:
 ```
 
-Set irrelevant fields to `none`. Keep the prompt action-centered and reference-role-centered. Do not output SD tag stacks as the primary format.
+Set irrelevant fields to `none`. Keep the prompt action-centered and reference-role-centered. Use an OpenAI natural-language prompt pack only.
 
 ## Pre-Output Fusion Self-Check
 
@@ -209,9 +211,11 @@ Use this prompt for generation: yes/no
 
 Decision rules:
 
-- `Approved`: the prompt may advance to Fusion Prompt QA Gate or image generation.
+- `Approved`: the prompt may advance to Fusion Prompt QA Gate. It must not advance directly to image generation.
 - `Needs revision`: revise the prompt before use; do not pass it downstream unchanged.
 - `Blocked`: return missing or conflicting inputs to `video-asset-regulator`.
+
+After both the Pre-Output Fusion Self-Check and Fusion Prompt QA return `Approved`, return the prompt to regulator with `Generation choice status: user-confirmation-required`. Do not invoke an image tool from this skill.
 
 Approve only when the prompt clearly protects identity, object design, scene layout, interaction/contact, scale chain, lighting, shadow, occlusion, crop, and intended video use.
 
@@ -252,6 +256,10 @@ When a generated fusion image is returned, audit the image against the regulator
 Generated Fusion Image QA:
 Fusion ID:
 Asset checked:
+Generation ID:
+Prompt version:
+Generation source: codex-imagegen / external-chatgpt
+Saved project path:
 Attempt number:
 Decision: Approved / Needs revision / Reject and rebuild prompt
 Passes:
@@ -282,7 +290,7 @@ Seedance reference role
 observed failures from both attempts
 ```
 
-The rebuilt prompt must pass `Pre-Output Fusion Self-Check` and `Fusion Prompt QA Gate` before another generation attempt.
+The rebuilt prompt must pass `Pre-Output Fusion Self-Check` and `Fusion Prompt QA Gate` and receive a new user generation choice before another generation attempt.
 
 ## Keyframe And Seedance Readiness
 
@@ -344,6 +352,8 @@ Return to video-asset-regulator:
 Fusion ID:
 Relevant shot IDs:
 Fusion readiness: ready / partial / blocked / rejected
+Fusion prompt readiness: planned / prompt-approved / blocked
+Fusion asset readiness: not-required / missing / generated-pending-qa / ready / rejected
 Approved fusion outputs:
 Prompt QA status:
 Generated image QA status:
@@ -358,9 +368,17 @@ Main production risks:
 Must preserve:
 Must avoid:
 Recommended next downstream task:
+Generation choice status:
+Video Shot Director readiness:
+Supported continuity decisions:
+Supported edit decisions:
+Limitations:
+Next mandatory target: video-asset-regulator
 ```
 
-Keep the next task small: one prompt revision, one missing source asset, one generated image QA, or one shot ready for `seedance-shot-packager`.
+Keep the next task small: one prompt revision, one missing source asset, one generated image QA, or one regulator handoff ready for `video-shot-director`.
+
+Do not use `Fusion readiness: ready` to mean only that a prompt package is complete. When the shot requires a fusion visual, first/last frame, keyframe, or multi-frame relationship reference, `Fusion asset readiness: ready` requires a generated file, Generated Fusion Image QA `Approved`, and regulator Asset Registration.
 
 ## Relationship To Other Skills
 
@@ -371,7 +389,7 @@ Keep the next task small: one prompt revision, one missing source asset, one gen
 | Missing scene base asset | Return to regulator, then `video-scene-design-director` |
 | Generic non-video image fusion | `image-blending` |
 | Video shot fusion package | `video-fusion-production-director` |
-| Final per-shot video package | Return to regulator, then `seedance-shot-packager` |
+| Final per-shot video package | Return to regulator, then `video-shot-director`; use `seedance-shot-packager` only after a ready director package exists |
 
 This skill may borrow fusion language from `image-blending`, but the output must remain video-production oriented and regulator-ready.
 

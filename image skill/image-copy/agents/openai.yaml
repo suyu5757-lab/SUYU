@@ -1,4 +1,4 @@
 interface:
   display_name: "Image Copy"
-  short_description: "Generate SD character, item, or scene reproduction prompts"
-  default_prompt: "Use $image-copy to generate character, item, or scene reproduction prompts from my image."
+  short_description: "Extract reusable OpenAI prompt packs from reference images"
+  default_prompt: "Use $image-copy to extract a reusable OpenAI character, item, or scene prompt pack from my reference image."

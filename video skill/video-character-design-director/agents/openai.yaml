@@ -1,4 +1,4 @@
 interface:
   display_name: "Video Character Design Director"
-  short_description: "Direct video-ready character design assets"
-  default_prompt: "Use $video-character-design-director to build or audit my AI video character assets, including character bible, face identity, hair silhouette, costume breakdown, expression/action needs, missing references, and readiness for video-asset-regulator."
+  short_description: "Design and QA video-ready character assets and prompts"
+  default_prompt: "Use $video-character-design-director to build or audit my character assets and OpenAI prompt packs, then return approved prompts to video-asset-regulator before any image generation."

@@ -11,6 +11,8 @@ Use this skill as the downstream executor for Prop / Item work routed by `video-
 
 This skill designs and audits prop/item assets. It may produce OpenAI image prompt packs and task-ready asset specs, but it does not generate final images, video clips, or Seedance shot packages by default.
 
+When the task comes from the regulated video pipeline, read `video-asset-regulator/references/video-production-handoff-contract.md`. Prompt approval does not authorize image generation. Return approved prompts to regulator for the required user choice between Codex `$imagegen`, external ChatGPT, or deferred generation.
+
 ## Controller Contract
 
 When invoked by `video-asset-regulator`, preserve the regulator's top-level IDs and answer the routed task directly. Do not rename `P001_...`, `SH003_...`, `BLEND_...`, or other upstream IDs unless the regulator asks for a correction.
@@ -191,6 +193,8 @@ Decision rules:
 - `Needs revision`: the old prompt must not be used; provide a corrected prompt pack in `Rewritten prompt pack`.
 - `Blocked`: information is missing or conflicting; ask for upstream/user confirmation before writing a final prompt.
 
+After `Decision: Approved`, return `Generation choice status: user-confirmation-required` to `video-asset-regulator`. Do not invoke an image tool from this skill. A rebuilt prompt requires a new user generation choice.
+
 For complex or A-level prompt QA, read `references/prop-production-checklist.md` before deciding.
 
 ## Generated Prop Image QA And Two-Attempt Rule
@@ -203,8 +207,12 @@ Use this output contract:
 Generated Prop Image QA:
 Prop ID:
 Asset checked:
+Generation ID:
+Prompt version:
+Generation source: codex-imagegen / external-chatgpt
+Saved project path:
 Attempt number:
-Decision: Approved / Needs revision / Reject and rewrite prompt
+Decision: Approved / Needs revision / Reject and rebuild prompt
 Passes:
 Failures:
 Production risks:
@@ -218,7 +226,7 @@ Decision rules:
 
 - `Approved`: the image can become the intended prop asset or an approved reference.
 - `Needs revision`: one more revision attempt may be made if the failure is narrow and the prompt direction is still correct.
-- `Reject and rewrite prompt`: use this when the same target has failed twice, or when the output reveals the prompt direction is causing the wrong object category, wrong scale, wrong culture/context, wrong material, unwanted text/logo, scene takeover, or unusable production identity.
+- `Reject and rebuild prompt`: use this when the same target has failed twice, or when the output reveals the prompt direction is causing the wrong object category, wrong scale, wrong culture/context, wrong material, unwanted text/logo, scene takeover, or unusable production identity.
 
 After two unsatisfactory generated attempts for the same asset target, do not keep making small prompt edits. Rebuild the prompt from the prop bible, explicitly list the observed failures, and strengthen the object category, scale, cultural/context cues, and `Must avoid` constraints. Keep `STATE` and `SCALE` assets conditional, and keep `BLEND_Pxxx_...` deferred to `video-asset-regulator` until character, scene, and prop base assets are complete.
 
@@ -252,6 +260,9 @@ Completed outputs:
 Missing required outputs:
 Fusion tests required: list as a fusion need report for regulator; do not execute fusion in this skill
 User confirmation needed:
+Generation choice status:
+Latest generation ID:
+Generated prop image QA status:
 Seedance readiness:
 Recommended next downstream task: `return-to-regulator-for-video-fusion`, `prop-prompt-revision`, `generated-prop-image-QA`, or `generic-non-video-image-blending`
 ```

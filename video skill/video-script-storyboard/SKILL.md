@@ -107,6 +107,7 @@ For a full package, output these sections in order:
 8. Detailed Storyboard Table
 9. AI Generation Risks and Optimization Advice
 10. Next-Step Production Checklist
+11. Asset Handoff Package
 ```
 
 ## Step 1: Input Type Judgment
@@ -530,6 +531,34 @@ Recommended next step:
 ```
 
 Keep this checklist actionable and scoped to the current script.
+
+## Asset Handoff Package
+
+For any storyboard that will continue into asset production, end with this explicit package. The checklist does not replace this contract.
+
+```text
+Asset Handoff Package
+Project ID:
+Project Summary:
+Duration:
+Aspect ratio:
+Target generator:
+Global visual style:
+Character List:
+Scene List:
+Prop / Item List:
+Sound Requirements:
+Post-production Requirements:
+Storyboard Outline:
+Detailed Storyboard Table:
+Shot Risk Table:
+Asset Dependency Draft:
+Stable Shot IDs:
+Storyboard Overview Board status: not-ready / available
+Return expected: video-asset-regulator
+```
+
+Assign stable `C...`, `S...`, `P...`, and `SH...` IDs before handoff. Downstream skills must preserve them and increment versions instead of silently renaming production targets. Mark the storyboard overview board `not-ready` unless it already exists; it is not a substitute for per-shot keyframes.
 
 ## Cinematic Continuity And Editability
 

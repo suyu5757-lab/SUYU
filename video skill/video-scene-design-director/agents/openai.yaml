@@ -1,4 +1,4 @@
 interface:
   display_name: "Video Scene Design Director"
-  short_description: "Design production-ready video scene environments"
-  default_prompt: "Use $video-scene-design-director to design and QA my video scene environment assets, including scene DNA, layout, set dressing, materials, lighting, blocking zones, prop placement zones, continuity locks, and OpenAI Scene Prompt Packs."
+  short_description: "Design and QA production-ready video environments"
+  default_prompt: "Use $video-scene-design-director to design and QA my scene assets and OpenAI prompt packs, then return approved prompts to video-asset-regulator before any image generation."

@@ -1,4 +1,4 @@
 interface:
   display_name: "Video Fusion Production Director"
-  short_description: "Build video-ready fusion prompt packages"
-  default_prompt: "Use $video-fusion-production-director to create a regulator-controlled character, prop, and scene fusion package for keyframes and Seedance references."
+  short_description: "Build and QA regulator-controlled video fusion packages"
+  default_prompt: "Use $video-fusion-production-director to build and QA a video fusion prompt package, then return it to video-asset-regulator for user generation choice and shot-director routing."

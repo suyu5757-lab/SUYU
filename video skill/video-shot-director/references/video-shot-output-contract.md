@@ -22,6 +22,8 @@ Must avoid:
 ## Shot Continuity Contract
 
 ```text
+Director Package ID:
+Upstream Regulator Package ID:
 Shot ID:
 Scene ID:
 Shot purpose:
@@ -51,6 +53,7 @@ Duration:
 Aspect ratio:
 Shot objective:
 Emotional beat:
+Approved Asset Registration IDs:
 Visual style authority:
 Reference mapping:
 Visual action:
@@ -62,6 +65,8 @@ Avoid:
 Seedance mode recommendation:
 Fallback strategy:
 ```
+
+Mark the package `provisional` when the upstream regulator package or any required approved asset registration is missing. Only a ready director package may advance to final Seedance packaging.
 
 The final copy-ready prompt should preserve the fields that matter for generation: objective, reference mapping, action, camera, audio, continuity, edit handoff, and avoid constraints.
 

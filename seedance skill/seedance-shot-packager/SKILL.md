@@ -61,6 +61,8 @@ If the director package conflicts with Seedance limits, mark the conflict and re
 Prefer a ready package from `video-shot-director`:
 
 ```text
+Director Package ID:
+Upstream Regulator Package ID:
 Shot ID:
 Scene ID:
 Duration:
@@ -77,9 +79,20 @@ Edit handoff:
 Avoid:
 Seedance mode recommendation:
 Fallback strategy:
+Approved Asset Registration IDs:
 ```
 
-Also accept provisional packages from `video-asset-regulator` only when clearly marked partial or provisional. If regulator readiness has not been checked, ask to run `video-asset-regulator` first or mark the package as provisional.
+Do not accept a direct package from `video-asset-regulator`, including a provisional one. If the regulator or user requests provisional packaging, route first to `video-shot-director` so it can create a clearly labeled provisional director package. If regulator readiness has not been checked, return to `video-asset-regulator` before director work.
+
+Before packaging, check:
+
+```text
+Director Package ID exists: yes/no
+Director readiness: ready / partial / blocked
+Upstream asset registrations present: yes/no
+```
+
+If any answer required for production is missing, set `Package readiness: provisional` or `blocked`. Do not describe the package as production-ready.
 
 ## Upstream Fidelity Rules
 
@@ -282,11 +295,7 @@ sound effect
 style reference
 weak storyboard planning reference
 ```
-```text
-@Image1 控制 C001 的角色身份和服装，不控制场景布局。
-@Image2 控制 S002 宫殿走廊的空间布局、侧光方向和氛围。
-@Image3 控制 P002 玉佩的物体身份、比例和手部接触位置。
-@Image4 是第一帧。
+
 Example final wording:
 
 ```text
@@ -378,22 +387,6 @@ Recommend splitting when the shot includes multiple major actions, detailed hand
 Fallback output in Chinese:
 
 ```text
-```text
-生成一个 [duration]、[aspect ratio] 的连续电影感镜头。
-
-画面内容:
-[人物、场景、道具、空间关系、开场画面、中段运动、结尾画面。]
-
-画面风格:
-[类型/时代、色彩基调、光线方向、质感、美术细节、场景氛围。]
-
-拍摄风格:
-[景别、机位、构图、摄影设备感、镜头运动、运动速度、稳定度、焦点、景深。]
-
-主体表演:
-Fallback output in Chinese:
-
-```text
 原镜头:
 问题:
 拆分 A:
@@ -455,6 +448,8 @@ Return in Chinese:
 Shot ID:
 Scene ID:
 Package readiness: ready / partial / blocked
+Director Package ID:
+Upstream asset registrations present:
 Selected mode:
 Duration:
 Aspect ratio:

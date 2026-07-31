@@ -1,4 +1,4 @@
 interface:
   display_name: "Image Explore"
-  short_description: "Transform SD character, item, or scene prompts into variants"
-  default_prompt: "Use $image-explore to transform my character, item, or scene reference into a new prompt concept."
+  short_description: "Transform OpenAI character, item, or scene prompt packs"
+  default_prompt: "Use $image-explore to transform my character, item, or scene source into a controlled OpenAI prompt-pack variation."

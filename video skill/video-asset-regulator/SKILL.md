@@ -1,6 +1,6 @@
 ---
 name: video-asset-regulator
-description: Regulate AI video asset production after script and storyboard work. Use when Codex needs to read a video storyboard handoff, audit existing characters/scenes/props/style/audio assets, classify A/B/C asset priority, identify missing assets, require prop prompt QA before image generation, route tasks to downstream skills such as video-character-design-director, video-scene-design-director, video-prop-design-director, image-copy, image-explore, video-fusion-production-director, video-shot-director, and seedance-shot-packager, and summarize asset readiness before storyboard images, fusion keyframes, or Seedance generation.
+description: Regulate AI video asset production after script and storyboard work. Use when Codex needs to audit characters, scenes, props, style, audio, prompts, generated images, fusion references, and shot readiness; enforce user choice between Codex imagegen, external ChatGPT generation, or deferred generation; route work across video production skills; and preserve the mandatory video-shot-director step before Seedance packaging.
 ---
 
 # Video Asset Regulator
@@ -23,6 +23,9 @@ Produce:
 - asset dependency table
 - downstream routing plan
 - downstream task packages
+- user generation choice gates
+- Codex imagegen or external ChatGPT generation packages after user approval
+- generated-asset QA routing and asset registration
 - Storyboard Overview Board Brief when base assets are ready
 - Fusion Production Gate before BLEND work
 - Seedance packaging readiness gate
@@ -73,9 +76,10 @@ Use this default structure unless the user asks for a narrower result:
 8. Downstream Routing Plan
 9. Production Task Queue
 10. Storyboard Overview Board Brief, when assets are ready
-11. Seedance Packaging Readiness
-12. Asset Completeness Gate
-13. Next Action Recommendation
+11. User Generation Choice Gate, when a prompt is approved
+12. Seedance Packaging Readiness
+13. Asset Completeness Gate
+14. Next Action Recommendation
 ```
 
 ## Core Workflow
@@ -95,7 +99,13 @@ Use this default structure unless the user asks for a narrower result:
 13. Route required video fusion work to `video-fusion-production-director` only after character, scene, and prop/item base assets are ready.
 14. Route shot-ready work to `video-shot-director` after required assets, fusion packages, or keyframe references are ready.
 15. Route platform-ready work to `seedance-shot-packager` after `video-shot-director` returns a ready per-shot generation package.
-15. End with the smallest next executable task list.
+16. End with the smallest next executable task list.
+
+## Shared Handoff Contract
+
+Read `references/video-production-handoff-contract.md` whenever routing a production task, receiving a prompt QA result, asking the user to choose a generation path, registering a generated asset, routing fusion, or preparing a shot-director handoff.
+
+The regulator is the only production controller and asset readiness registrar. Domain skills own design and QA. `imagegen` or external ChatGPT may execute an approved prompt, but neither execution source approves the asset.
 
 ## Asset Classes
 
@@ -105,7 +115,7 @@ Use this default structure unless the user asks for a narrower result:
 | Scene | Identify required scenes, extract scene production package requirements, track scene DNA, layout, set dressing, materials, lighting, camera zones, action space, blocking, prop placement zones, continuity locks, OpenAI Scene Prompt QA status, and scene readiness. Scene asset generation does not include asset fusion outputs. | `video-scene-design-director` |
 | Prop / Item | Track item identity, missing views, interaction needs, production design readiness, and fusion needs | `video-prop-design-director`, `image-copy`, `image-explore` |
 | Style | Track global visual style, palette, and lighting system | regulator summary or reference |
-| Fusion | Decide which video fusion tests, keyframe prompts, first/last frame references, and Seedance-ready relationship references are required. Route video production fusion only after base character, scene, and prop/item assets are complete. | `video-fusion-production-director`; `image-blending` only for generic non-video fusion or support work |
+| Fusion | Decide which video fusion tests, keyframe prompts, first/last frame references, and Seedance-ready relationship references are required. Route video production fusion only after base character, scene, and prop/item assets are complete. | `video-fusion-production-director` |
 | Seedance package | Decide when a shot is ready for packaging | `seedance-shot-packager` |
 | Storyboard overview board | Prepare brief and evaluate returned board | external ChatGPT for generation, regulator for review |
 | Audio reference | Track music, sound design, foley, and mood needs | `seedance-shot-packager` for mapping |
@@ -155,7 +165,7 @@ Reject assets that conflict with story, style, continuity, safety, geometry, or 
 | Extract reusable prompt from a character/item/scene image | `image-copy` |
 | Modify, expand, restage, correct, or vary an asset prompt | `image-explore` |
 | Video-ready character-scene, character-item, item-scene, or full character-item-scene fusion; keyframe, first-last frame, multi-frame, or Seedance relationship reference planning | `video-fusion-production-director` |
-| Generic non-video image fusion or low-level fusion wording support | `image-blending` |
+| Generic non-video OpenAI image fusion prompt support outside this regulated video pipeline | `image-blending` |
 | Shot-level directing, visual style authority, cinematic continuity, per-shot generation package, generated video QA, edit handoff, retry/split decision | `video-shot-director` |
 | Build final per-shot Seedance mode, reference mapping, time beats, and platform package after `video-shot-director` returns a ready shot package | `seedance-shot-packager` |
 | Generate visual storyboard overview board image | external ChatGPT by user, not Codex by default |
@@ -197,7 +207,7 @@ OpenAI Scene Prompt QA status:
 
 Scene task packages must request environment assets only. Do not request character-scene fusion, item-scene fusion, full asset fusion, or fusion prompts as scene deliverables. If later video fusion is needed, schedule it through `video-fusion-production-director` only after required character, scene, and prop/item base assets are complete.
 
-For A-level prop/item prompt work, require `video-prop-design-director` to return `Prompt approved`, `Prompt needs revision`, or `Prompt blocked` before any image generation. Only `Prompt approved` may advance to generation or downstream asset production. If the prompt needs revision, do not use the old prompt; route the rewritten prompt pack back through QA.
+For A-level prop/item prompt work, require `video-prop-design-director` to return `Decision: Approved`, `Decision: Needs revision`, or `Decision: Blocked`. Prompt approval does not authorize generation. If the prompt needs revision, do not use the old prompt; route the rewritten prompt pack back through QA.
 For video fusion work, route through `video-fusion-production-director` with this task package shape:
 
 ```text
@@ -219,6 +229,7 @@ Scale chain:
 Motion continuity need:
 Required output:
 Seedance reference role:
+Shot usage role: keyframe / first frame / last frame / multi-frame reference / action bridge / edit bridge / weak planning reference
 Must preserve:
 Must avoid:
 Dependencies:
@@ -229,6 +240,28 @@ Only route `BLEND_...` work after required base assets are ready. Require `video
 
 
 Keep task packages concise and executable. Do not include hidden reasoning.
+
+## User Generation Choice Gate
+
+After a character, scene, prop, or fusion prompt passes Prompt QA, stop before image generation and ask the user to choose:
+
+```text
+1. 使用 Codex 的 $imagegen 现在生成
+2. 输出外部 ChatGPT 网页版生成包
+3. 暂不生成，仅保留已批准 Prompt
+```
+
+Use `Generation choice status: user-confirmation-required` until the user explicitly chooses. Do not invoke `imagegen` without `codex-imagegen-approved`.
+
+When the user selects external ChatGPT, set `external-chatgpt-selected`, output the External ChatGPT Generation Package from the shared contract, and then track the returned package as `external-generation-pending`. When the user defers, set `generation-deferred`; keep the approved prompt, but do not mark the asset ready.
+
+For batches, list every asset ID, target, quantity, and expected call count. User approval applies only to that list. A rebuilt or materially revised prompt requires a new choice.
+
+## Generated Asset Return And Registration
+
+Route generated character images to `video-character-design-director`, scene images to `video-scene-design-director`, prop images to `video-prop-design-director`, and fusion images to `video-fusion-production-director`.
+
+Treat both Codex-generated and externally generated images as `generated-pending-qa`. Register an asset as ready only after the responsible domain skill returns `Decision: Approved`. Record the Asset Registration fields from the shared contract, including generation source, prompt version, QA owner, approved roles, relevant shots, and project path.
 
 ## Video Asset Special Rules
 
@@ -261,18 +294,20 @@ Recommended next downstream tasks:
 
 Do not proceed if required A-level assets are missing.
 
+Items described as `planned` satisfy planning completeness only. Do not mark an A-level character, scene, prop, or fusion asset `ready`, and do not unlock Fusion Production Gate, until a project file exists, the responsible Generated Image QA returns `Approved`, and regulator records an Asset Registration.
+
 For character assets, include this readiness gate before marking a character ready:
 
 ```text
 Character Readiness Gate:
-- master reference exists or is clearly planned
+- master reference exists; if it is only planned, readiness remains partial
 - master reference is a clean design asset on white, off-white, or neutral light gray background
 - face identity anchors are defined
 - concrete face imperfections are named and preserved when story-appropriate
 - hair silhouette anchors are defined
 - costume layer breakdown exists
-- one canonical full-body design master exists or is planned for A-level characters
-- close-up face reference exists or is planned for A-level characters
+- one canonical full-body design master exists for A-level characters; a plan alone remains partial
+- close-up face reference exists for A-level characters; a plan alone remains partial
 - side/back missing-view plan exists only when the storyboard needs those angles
 - expression range is defined
 - action and motion needs are defined in text; do not require a generated pose/action sheet by default
@@ -288,9 +323,9 @@ For scene assets, include this readiness gate before marking a scene ready:
 Scene Readiness Gate:
 - scene priority is classified as C, B, A, or A+
 - A means shot-critical scene; A+ means sequence-critical or hero environment with repeated use, complex blocking, multi-direction coverage, or high continuity risk
-- main scene view exists or is clearly planned for B/A/A+ scenes
+- main scene view exists for B/A/A+ scenes; a plan alone remains partial
 - layout/top-down exists or the spatial limitation is explicitly stated
-- A-level scenes have 2-4 usable camera-angle views or a plan to generate them
+- A-level scenes have 2-4 usable camera-angle views; a generation plan alone remains partial
 - A+ scenes have added reverse, left, right, wide, continuity map, set dressing board, material/lighting variants, or scene board when required
 - scene DNA is defined
 - set dressing and fixed anchors are defined
@@ -346,12 +381,23 @@ Before routing to `seedance-shot-packager`, check:
 - required prop/item assets are present
 - required character, scene, and prop/item base assets are complete before any `BLEND_...` fusion test is requested; fusion is not counted as a scene asset deliverable
 - required `video-fusion-production-director` packages are complete when character-scene, character-item, item-scene, full fusion, first/last frame, keyframe, or multi-frame relationship references are needed
+- required fusion images have passed Generated Fusion Image QA and have Asset Registrations when the shot needs a fusion visual; an approved fusion prompt or completed fusion prompt package alone is insufficient
 - fusion tests are complete if needed after base assets are ready
 - first/last or multi-frame assets exist when required
 - audio plan is clear when sound matters
 - no required A-level reference is missing
 - references do not conflict
 - storyboard overview board is not being treated as the primary visual source
+
+Track sound dependencies explicitly:
+
+```text
+Audio status: not-required / supplied / externally-pending / blocked
+Audio preparation owner:
+Expected return:
+```
+
+Do not silently mark required audio ready when no audio production source exists.
 
 ## Naming Rules
 
@@ -419,4 +465,4 @@ Recommended routing:
 assets ready -> video-shot-director -> seedance-shot-packager
 ```
 
-Only recommend `seedance-shot-packager` directly when a ready `video-shot-director` per-shot generation package already exists or the user explicitly asks for provisional platform packaging.
+Only recommend `seedance-shot-packager` when a `video-shot-director` package already exists. If the user asks for provisional platform packaging, route first to `video-shot-director` for a clearly labeled provisional director package; do not bypass the director.

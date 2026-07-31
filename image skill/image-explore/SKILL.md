@@ -15,6 +15,8 @@ This skill outputs prompt concepts, OpenAI character prompt packs, priority note
 
 If the user provides an image or asks for a visual transformation, return the transformed prompt text or OpenAI prompt pack. Treat image generation as a downstream step outside this skill by default.
 
+For work routed from `video-asset-regulator` or another regulated video-production skill, output the transformed OpenAI prompt pack only and return it to regulator. Do not invoke image generation. Regulator must ask the user to choose Codex `$imagegen`, external ChatGPT, or deferred generation after the applicable Prompt QA gate.
+
 This skill has three independent modules:
 
 - **Character Module**: transform a reference character prompt into an OpenAI image generation prompt pack for the same character, a controlled redesign, or a new original character. Preserve useful aesthetic DNA while avoiding unintended cloning.
@@ -65,7 +67,7 @@ Before generating the final character prompt pack, choose or ask for one mode un
 5. Same World, New Person - create another person from the same setting or faction without making the same character.
 6. Full Originalization - keep only broad art style or design language; make the person fully new.
 
-If the task comes from `character-design-director` to fill a missing view for an approved character, choose Same-Character Controlled View. If the user says "completely different person", choose Full Originalization. If the user says "same world", choose Same World, New Person.
+If the task comes from `video-character-design-director` to fill a missing view for an approved character, choose Same-Character Controlled View. If the user says "completely different person", choose Full Originalization. If the user says "same world", choose Same World, New Person.
 
 Load `references/transformation-modes.md` when applying a selected mode if the file is available and relevant.
 
