@@ -58,7 +58,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Asset type keys required by the project, such as master_reference, face_closeup, expression_sheet, costume_breakdown, side_view, or back_view."
+            "description": "Assets explicitly required by the project. A-level defaults are master_reference and face_closeup. Add expression_sheet, costume_breakdown, signature_detail, character_board, side_view, or back_view only when a shot dependency or continuity risk justifies them."
           },
           "deferred_ref_needs": {
             "type": "array",

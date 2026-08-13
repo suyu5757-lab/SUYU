@@ -15,6 +15,17 @@ When the task comes from the regulated video pipeline, read `video-asset-regulat
 
 Default all character image prompts to OpenAI natural-language prompt packs, especially GPT Image 2 when the user names it. Do not output model-specific parameter recipes or paired legacy prompt formats.
 
+## Lean Default Policy
+
+Use a minimum-first character workflow unless the user explicitly requests a full character package.
+
+- For an A-level main or recurring character, require only one canonical `DES_master` full-body image, one `FACE_neutral` close-up, and one consolidated written character specification.
+- Treat `EXPR_sheet`, `COSTUME_breakdown`, `DETAIL_hair_or_signature_accessory`, `CHARACTER_board`, side view, and back view as conditional assets. Add them only when the storyboard, continuity risk, costume complexity, or user request justifies them.
+- For a B-level visible character, require one clear face-and-outfit reference plus concise continuity notes.
+- Keep a C-level background character prompt-only unless the character becomes visible, recurring, or story-relevant.
+- Do not keep a character partial merely because a conditional asset is absent. A conditional asset becomes blocking only after it is explicitly added to `required_assets` for identified shot dependencies.
+- Preserve the ability to add any deferred asset later without renaming the character or replacing approved identity anchors.
+
 ## Output Boundary
 
 Produce:
@@ -254,15 +265,24 @@ For AI video, specify which body, clothing, hair, and accessory elements may mov
 
 ## Required Character Assets
 
-For A-level main or recurring characters, plan:
+For A-level main or recurring characters, require by default:
 
 ```text
 C001_DES_master_v01
 C001_FACE_neutral_v01
-C001_EXPR_sheet_v01
-C001_COSTUME_breakdown_v01
-C001_DETAIL_hair_or_signature_accessory_v01
-C001_CHARACTER_board_v01
+```
+
+Keep a consolidated written specification covering identity, face, hair, costume, body/motion language, continuity locks, and `Must avoid` constraints.
+
+Add these only when justified:
+
+```text
+C001_EXPR_sheet_v01                         # multiple important emotional states
+C001_COSTUME_breakdown_v01                  # complex layered costume or material risk
+C001_DETAIL_hair_or_signature_accessory_v01 # identity-critical fine detail
+C001_DES_side_v01                           # required side-angle continuity
+C001_DES_back_v01                           # required rear-angle continuity
+C001_CHARACTER_board_v01                    # downstream review or handoff needs a board
 ```
 
 Do not generate `C001_DES_front_full_body_v01` separately unless the user explicitly asks for both. `C001_DES_master_v01` is the canonical full-body design image and should already show the full outfit, proportions, face, hair silhouette, hands, and feet clearly.
@@ -279,7 +299,7 @@ C001_REF_SH009_eating_bun_v01
 
 These names are for existing external references or later downstream shot/fusion references, not for the character-design-stage output list. They may guide mood, pose, lighting, and story texture when already available, but they must not replace `C001_DES_master_v01` or necessary clean design views.
 
-For B-level visible characters, plan at least a clear face/outfit reference or concise visual spec.
+For B-level visible characters, plan one clear face/outfit reference plus concise continuity notes.
 
 For C-level background characters, keep them prompt-only unless they become visible, recurring, or story-relevant.
 
@@ -468,7 +488,7 @@ An approved result may return to regulator for Asset Registration. A revision re
 
 ## Character Board Plan
 
-Plan boards as layout/compositing tasks only. Do not ask an image model to redraw or reinterpret the character board.
+Character boards are optional downstream review artifacts, not readiness requirements. Plan boards as layout/compositing tasks only when requested or when a downstream handoff materially benefits. Do not ask an image model to redraw or reinterpret the character board.
 
 Use approved or planned independent assets:
 
@@ -540,8 +560,12 @@ Before marking a character ready, check:
 - costume layer breakdown exists
 - one canonical full-body design master exists for A-level characters; a plan alone remains partial
 - close-up face reference exists for A-level characters; a plan alone remains partial
-- side/back missing-view plan exists only when the storyboard needs those angles
+- side/back views are required only when explicitly justified by storyboard angles or continuity risk
 - expression range is defined
+- an expression sheet is required only when multiple important emotional states cannot be controlled reliably from written constraints
+- a costume breakdown image is required only for complex layered costumes or identified material/construction risk
+- a hair/accessory detail image is required only for identity-critical fine detail
+- a character board is optional and never blocks readiness by itself
 - action and motion needs are defined in text; do not require a generated pose/action sheet by default
 - OpenAI Image Prompt Pack exists when generation prompts are requested
 - Character Prompt QA status is Approved before any A-level character image generation

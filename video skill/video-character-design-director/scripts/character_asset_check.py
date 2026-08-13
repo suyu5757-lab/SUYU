@@ -17,13 +17,15 @@ from typing import Any
 A_LEVEL_REQUIRED_ASSETS = {
     "master_reference",
     "face_closeup",
-    "expression_sheet",
 }
 
-A_LEVEL_RECOMMENDED_ASSETS = {
+A_LEVEL_CONDITIONAL_ASSETS = {
+    "expression_sheet",
     "side_view",
     "back_view",
     "costume_breakdown",
+    "signature_detail",
+    "character_board",
 }
 
 ANCHOR_GROUPS = {
@@ -97,17 +99,18 @@ def character_status(character: dict[str, Any]) -> dict[str, Any]:
     required_assets = as_set(character.get("required_assets"))
 
     required_for_priority = set()
-    recommended_for_priority = set()
+    conditional_for_priority = set()
     if priority == "A":
         required_for_priority = A_LEVEL_REQUIRED_ASSETS
-        recommended_for_priority = A_LEVEL_RECOMMENDED_ASSETS
+        conditional_for_priority = A_LEVEL_CONDITIONAL_ASSETS
     elif priority == "B":
         required_for_priority = {"master_reference"}
-        recommended_for_priority = {"face_closeup"}
 
     explicitly_required = required_assets or required_for_priority
     missing_required_assets = sorted(explicitly_required - available_assets)
-    missing_recommended_assets = sorted(recommended_for_priority - available_assets)
+    deferred_conditional_assets = sorted(
+        conditional_for_priority - available_assets - explicitly_required
+    )
 
     missing_anchor_groups = []
     for label, keys in ANCHOR_GROUPS.items():
@@ -141,7 +144,7 @@ def character_status(character: dict[str, Any]) -> dict[str, Any]:
 
     if blockers:
         readiness = "blocked" if priority == "A" else "partial"
-    elif missing_recommended_assets or missing_anchor_groups:
+    elif missing_anchor_groups:
         readiness = "partial"
     else:
         readiness = "ready"
@@ -152,7 +155,7 @@ def character_status(character: dict[str, Any]) -> dict[str, Any]:
         "priority": priority,
         "readiness": readiness,
         "missing_required_assets": missing_required_assets,
-        "missing_recommended_assets": missing_recommended_assets,
+        "deferred_conditional_assets": deferred_conditional_assets,
         "missing_anchor_groups": missing_anchor_groups,
         "missing_openai_prompt_pack_fields": missing_prompt_pack_fields,
         "has_reference_image_roles": has_reference_roles,
@@ -163,7 +166,6 @@ def character_status(character: dict[str, Any]) -> dict[str, Any]:
             priority,
             missing_required_assets,
             missing_anchor_groups,
-            missing_recommended_assets,
             missing_prompt_pack_fields,
             design_background_issues,
         ),
@@ -202,7 +204,6 @@ def next_step(
     priority: str,
     missing_required_assets: list[str],
     missing_anchor_groups: list[str],
-    missing_recommended_assets: list[str],
     missing_prompt_pack_fields: list[str],
     design_background_issues: list[str],
 ) -> str:
@@ -221,10 +222,6 @@ def next_step(
     if design_background_issues:
         return "Regenerate or reclassify design asset: " + "; ".join(
             design_background_issues
-        )
-    if priority == "A" and missing_recommended_assets:
-        return "Plan recommended A-level support assets: " + ", ".join(
-            missing_recommended_assets
         )
     return "Return character as ready or near-ready to video-asset-regulator."
 
@@ -249,8 +246,8 @@ def print_report(results: list[dict[str, Any]]) -> None:
             + (", ".join(result["missing_required_assets"]) or "none")
         )
         print(
-            "Missing recommended assets: "
-            + (", ".join(result["missing_recommended_assets"]) or "none")
+            "Deferred conditional assets: "
+            + (", ".join(result["deferred_conditional_assets"]) or "none")
         )
         print(
             "Missing anchor groups: "

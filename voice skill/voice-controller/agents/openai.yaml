@@ -1,0 +1,4 @@
+interface:
+  display_name: "Voice Controller"
+  short_description: "Control voice, music, rights, and audio QA"
+  default_prompt: "Use $voice-controller to build or audit the voice, music, and audio production package for my AI video."
