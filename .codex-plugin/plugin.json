@@ -1,0 +1,18 @@
+{
+  "name": "codex-provider-switcher",
+  "version": "0.1.0",
+  "description": "A self-contained Windows PowerShell plugin for safely switching Codex between OpenAI/ChatGPT and OpenCode Go, with model selection, reasoning control, configuration backups, and an optional live usage widget. API keys remain in environment variables and are never stored in the repository.",
+  "author": {
+    "name": "suyu5757-lab"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex Provider Switcher",
+    "shortDescription": "Switch Codex providers safely.",
+    "longDescription": "Safely switch Codex between OpenAI/ChatGPT and OpenCode Go, choose a Responses-compatible model and reasoning effort, create timestamped configuration backups, verify the active configuration, and optionally show authenticated OpenCode quota, balance, and token usage without storing API keys.",
+    "developerName": "suyu5757-lab",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Write"],
+    "defaultPrompt": "Switch Codex between OpenAI/ChatGPT and OpenCode Go."
+  }
+}

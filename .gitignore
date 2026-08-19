@@ -1,0 +1,26 @@
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.secret
+
+# Codex local configuration and switch backups
+.codex/
+config.toml
+config.toml.*
+*.switch-backup-*.bak
+
+# Local logs and test output
+*.log
+TestResults/
+coverage/
+
+# Windows and editor noise
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
