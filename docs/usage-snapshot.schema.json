@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codex-provider-switcher/usage-snapshot-v2.json",
+  "title": "Codex Provider Switcher UsageSnapshotV2",
+  "type": "object",
+  "required": ["state", "quotas", "balance", "totalCost", "tokens", "diagnostics", "retrievedAt", "updatedAt", "isStale", "message", "detail"],
+  "properties": {
+    "state": {
+      "type": "string",
+      "enum": ["ready", "stale", "inactive", "auth_required", "endpoint_unavailable", "network_error", "schema_error", "tls_error", "cancelled"]
+    },
+    "quotas": { "$ref": "#/$defs/quotas" },
+    "balance": { "type": ["number", "null"] },
+    "totalCost": { "type": ["number", "null"] },
+    "tokens": { "$ref": "#/$defs/tokens" },
+    "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" } },
+    "retrievedAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "isStale": { "type": "boolean" },
+    "message": { "type": "string" },
+    "detail": { "type": "string" }
+  },
+  "$defs": {
+    "quota": {
+      "type": "object",
+      "required": ["available", "usagePercent", "resetAt"],
+      "properties": {
+        "available": { "type": "boolean" },
+        "usagePercent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "resetAt": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "quotas": {
+      "type": "object",
+      "required": ["rolling", "weekly", "monthly"],
+      "properties": {
+        "rolling": { "$ref": "#/$defs/quota" },
+        "weekly": { "$ref": "#/$defs/quota" },
+        "monthly": { "$ref": "#/$defs/quota" }
+      },
+      "additionalProperties": false
+    },
+    "tokens": {
+      "type": "object",
+      "required": ["input", "output", "reasoning", "cache", "total"],
+      "properties": {
+        "input": { "type": ["integer", "null"], "minimum": 0 },
+        "output": { "type": ["integer", "null"], "minimum": 0 },
+        "reasoning": { "type": ["integer", "null"], "minimum": 0 },
+        "cache": { "type": ["integer", "null"], "minimum": 0 },
+        "total": { "type": ["integer", "null"], "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": ["source", "httpStatus", "errorCode", "message", "latencyMs", "fetchedAt"],
+      "properties": {
+        "source": { "type": "string" },
+        "httpStatus": { "type": "integer", "minimum": 0 },
+        "errorCode": { "type": ["string", "null"] },
+        "message": { "type": "string" },
+        "latencyMs": { "type": "integer", "minimum": 0 },
+        "fetchedAt": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
