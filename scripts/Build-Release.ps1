@@ -28,6 +28,16 @@ New-Item -ItemType Directory -Path $appData -Force | Out-Null
 & $dotnet publish $project --configuration Release --runtime win-x64 --self-contained true --output $publishDir --configfile $nugetConfig
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
 
+$publishedExe = Join-Path $publishDir 'CodexProviderSwitcher.exe'
+$templatePath = Join-Path $publishDir 'Resources\CodexProviderSwitcher.db.template'
+if (Test-Path -LiteralPath $publishedExe -PathType Leaf) {
+    & $publishedExe --init-db-path $templatePath | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "database template initialization failed with exit code $LASTEXITCODE" }
+}
+if (-not (Test-Path -LiteralPath (Join-Path $publishDir 'Resources\model-pricing.json') -PathType Leaf)) {
+    throw 'Published pricing resource not found.'
+}
+
 & $iscc "/DAppVersion=$Version" "/DPublishDir=$publishDir" (Join-Path $workspace 'installer\CodexProviderSwitcher.iss')
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed with exit code $LASTEXITCODE" }
 

@@ -99,6 +99,11 @@ public sealed class UsageDb
     {
         lock (_gate)
         {
+            if (File.Exists(DatabasePath))
+            {
+                try { CreateBackup(); }
+                catch (Exception ex) { _diagnostics.Warning($"[USG-006] unable to back up usage database: {ex.Message}"); }
+            }
             using var connection = OpenConnection();
             Execute(connection, "BEGIN IMMEDIATE;");
             try
@@ -242,6 +247,7 @@ public sealed class UsageDb
             var candidate = basePath;
             var counter = 1;
             while (File.Exists(candidate)) candidate = $"{basePath}-{counter++}";
+            using (var connection = OpenConnection()) Execute(connection, "PRAGMA wal_checkpoint(TRUNCATE);");
             File.Copy(DatabasePath, candidate);
             return candidate;
         }

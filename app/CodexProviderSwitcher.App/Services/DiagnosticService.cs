@@ -66,7 +66,7 @@ public sealed class DiagnosticService
         }
     }
 
-    private static string Redact(string value)
+    public static string Redact(string value)
     {
         var safe = Regex.Replace(value, @"Bearer\s+[^\s""']+", "Bearer [redacted]", RegexOptions.IgnoreCase);
         safe = Regex.Replace(safe, @"(?i)(api[_-]?key|token|secret)\s*[:=]\s*[^\s,;]+", "$1=[redacted]");
