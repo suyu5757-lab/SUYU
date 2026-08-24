@@ -18,11 +18,14 @@ public sealed class MainForm : Form
     private readonly Label _rollingValue = UiTheme.Label("—", 12);
     private readonly Label _weeklyValue = UiTheme.Label("—", 12);
     private readonly Label _monthlyValue = UiTheme.Label("—", 12);
+    private readonly Label _usageAccount = UiTheme.WrappedLabel(string.Empty, 9, true);
     private readonly Label _usageDetail = UiTheme.WrappedLabel(string.Empty, 9, true);
     private readonly Button _switchButton = UiTheme.Button("切换到所选 Provider", true);
     private readonly Button _refreshButton = UiTheme.Button("刷新");
     private List<ProviderProfile> _profiles = new();
     private bool _loading;
+    private readonly CancellationTokenSource _usagePollingCts = new();
+    private Task? _usagePollingTask;
 
     public MainForm(ProviderService providers, OpenCodeUsageService usage, PluginBridgeService pluginBridge, DiagnosticService diagnostics)
     {
@@ -34,7 +37,12 @@ public sealed class MainForm : Form
         Text = "Codex Provider Switcher";
         UiTheme.SetResponsiveWindowSize(this, new Size(1040, 720), new Size(760, 520));
         BuildLayout();
-        Load += async (_, _) => await RefreshAsync();
+        Load += async (_, _) =>
+        {
+            await RefreshAsync();
+            _usagePollingTask = RunUsagePollingAsync(_usagePollingCts.Token);
+        };
+        FormClosed += (_, _) => _usagePollingCts.Cancel();
     }
 
     private void BuildLayout()
@@ -212,7 +220,7 @@ public sealed class MainForm : Form
         group.Name = "OpenCodeUsageGroup";
         var layout = UiTheme.AutoTable();
         layout.Dock = DockStyle.Fill;
-        layout.RowCount = 6;
+        layout.RowCount = 7;
         layout.Padding = new Padding(2, 0, 2, 0);
         for (var i = 0; i < layout.RowCount; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.Controls.Add(UiTheme.WrappedLabel("用量仅在当前 Provider 为 OpenCode Go 时显示。", 9, true), 0, 0);
@@ -271,6 +279,11 @@ public sealed class MainForm : Form
         ApplyCardLayout();
         layout.Controls.Add(cards, 0, 1);
 
+        _usageAccount.Name = "UsageAccountSummary";
+        _usageAccount.TextAlign = ContentAlignment.MiddleLeft;
+        _usageAccount.Padding = new Padding(2, 4, 0, 0);
+        layout.Controls.Add(_usageAccount, 0, 2);
+
         var usageButtons = UiTheme.AutoFlow();
         usageButtons.Padding = new Padding(0, 3, 0, 0);
         var refreshUsage = UiTheme.Button("刷新用量", true);
@@ -281,13 +294,13 @@ public sealed class MainForm : Form
         consoleButton.Click += (_, _) => OpenOpenCodeConsole();
         usageButtons.Controls.Add(refreshUsage);
         usageButtons.Controls.Add(consoleButton);
-        layout.Controls.Add(usageButtons, 0, 2);
+        layout.Controls.Add(usageButtons, 0, 3);
         _usageDetail.TextAlign = ContentAlignment.TopLeft;
         _usageDetail.Padding = new Padding(0, 4, 0, 0);
-        layout.Controls.Add(_usageDetail, 0, 3);
-        layout.Controls.Add(UiTheme.WrappedLabel("状态说明", 9, true), 0, 4);
+        layout.Controls.Add(_usageDetail, 0, 4);
+        layout.Controls.Add(UiTheme.WrappedLabel("状态说明", 9, true), 0, 5);
         var help = UiTheme.WrappedLabel("网络错误、认证错误和接口格式变化会明确显示，不会把缺失数据伪装成 0%。官方未提供公开用量接口时，请使用“打开 OpenCode 控制台”。", 9, true);
-        layout.Controls.Add(help, 0, 5);
+        layout.Controls.Add(help, 0, 6);
         group.Controls.Add(layout);
         return group;
     }
@@ -393,10 +406,11 @@ public sealed class MainForm : Form
         _refreshButton.Enabled = false;
         try
         {
-            var snapshot = await _usage.GetUsageAsync();
+            var snapshot = await _usage.GetUsageSnapshotAsync();
             _usageState.Text = snapshot.State switch
             {
-                "ready" => $"Live · {snapshot.RetrievedAt:HH:mm:ss}",
+                "ready" => $"Live · {snapshot.UpdatedAt:HH:mm:ss}",
+                "stale" => $"Stale · {snapshot.UpdatedAt:HH:mm:ss}",
                 "inactive" => "Inactive",
                 "auth_required" => "Auth required",
                 "endpoint_unavailable" => "仅官方控制台",
@@ -407,6 +421,7 @@ public sealed class MainForm : Form
             _rollingValue.Text = FormatQuota(snapshot.Rolling);
             _weeklyValue.Text = FormatQuota(snapshot.Weekly);
             _monthlyValue.Text = FormatQuota(snapshot.Monthly);
+            _usageAccount.Text = $"余额 {FormatMoney(snapshot.Balance)} · 本月 {FormatMoney(snapshot.TotalCost)} · Token {FormatTokens(snapshot.TotalTokens)}";
             _usageDetail.Text = $"{snapshot.Message} {snapshot.Detail}";
         }
         catch (Exception ex)
@@ -416,6 +431,16 @@ public sealed class MainForm : Form
             _usageDetail.Text = "读取用量失败。";
         }
         finally { _refreshButton.Enabled = true; }
+    }
+
+    private async Task RunUsagePollingAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken)) await RefreshUsageAsync();
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
     }
 
     private void OpenManager()
@@ -468,7 +493,7 @@ public sealed class MainForm : Form
         using var dialog = new OpenFileDialog
         {
             Title = "选择 Codex 配置备份",
-            Filter = "Codex backup (*.bak)|*.bak|All files (*.*)|*.*",
+            Filter = "Codex/database backups (*.bak;*.db.backup-*)|*.bak;*.db.backup-*|All files (*.*)|*.*",
             InitialDirectory = Path.GetDirectoryName(backups[0])
         };
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
@@ -481,6 +506,10 @@ public sealed class MainForm : Form
     private string GetProviderName(string id) => _profiles.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? id;
 
     private static string FormatQuota(QuotaStatus quota) => quota.Available && quota.UsagePercent.HasValue ? $"{quota.UsagePercent:0.##}%" : "—";
+
+    private static string FormatMoney(decimal? value) => value.HasValue ? $"${value.Value:0.00}" : "—";
+
+    private static string FormatTokens(long? value) => value.HasValue ? value.Value.ToString("N0") : "—";
 
     private void ShowResult(OperationResult result)
     {

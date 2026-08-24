@@ -645,6 +645,77 @@ function New-StaleUsageSnapshot {
         -PreviousSnapshot $PreviousSnapshot
 }
 
+function Get-CodexProviderSwitcherExecutable {
+    $configured = Get-UsageEnvironmentValue -Name 'CODEX_PROVIDER_SWITCHER_EXE'
+    $candidates = @()
+    if (-not [string]::IsNullOrWhiteSpace($configured)) { $candidates += $configured }
+    $candidates += @(
+        (Join-Path $PSScriptRoot '..\..\..\..\..\..\CodexProviderSwitcher.exe'),
+        (Join-Path $PSScriptRoot '..\..\..\..\app\CodexProviderSwitcher.App\bin\Release\net8.0-windows10.0.17763.0\win-x64\CodexProviderSwitcher.exe'),
+        (Join-Path $PSScriptRoot '..\..\..\..\..\..\app\CodexProviderSwitcher.App\bin\Release\net8.0-windows10.0.17763.0\win-x64\CodexProviderSwitcher.exe')
+    )
+    try { $command = Get-Command 'CodexProviderSwitcher.exe' -ErrorAction SilentlyContinue; if ($null -ne $command) { $candidates += $command.Source } } catch { }
+    foreach ($candidate in $candidates) {
+        if (-not [string]::IsNullOrWhiteSpace($candidate)) {
+            $resolved = if ([System.IO.Path]::IsPathRooted($candidate)) { $candidate } else { [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot $candidate)) }
+            if (Test-Path -LiteralPath $resolved -PathType Leaf) { return $resolved }
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+        }
+    }
+    return $null
+}
+
+function Convert-CodexProviderSwitcherSnapshot {
+    param([Parameter(Mandatory = $true)][object]$Snapshot)
+
+    $quotas = [pscustomobject]@{
+        Rolling = $Snapshot.Quotas.Rolling
+        Weekly = $Snapshot.Quotas.Weekly
+        Monthly = $Snapshot.Quotas.Monthly
+    }
+    $account = [pscustomobject]@{
+        Balance = $Snapshot.Balance
+        TotalUsed = $Snapshot.TotalCost
+        InputTokens = $Snapshot.Tokens.Input
+        OutputTokens = $Snapshot.Tokens.Output
+        ReasoningTokens = $Snapshot.Tokens.Reasoning
+        CacheTokens = $Snapshot.Tokens.Cache
+        TotalTokens = $Snapshot.Tokens.Total
+    }
+    [pscustomobject]@{
+        State = $Snapshot.State
+        Quotas = $quotas
+        RollingUsage = $quotas.Rolling
+        WeeklyUsage = $quotas.Weekly
+        MonthlyUsage = $quotas.Monthly
+        Balance = $account.Balance
+        TotalUsed = $account.TotalUsed
+        InputTokens = $account.InputTokens
+        OutputTokens = $account.OutputTokens
+        ReasoningTokens = $account.ReasoningTokens
+        CacheTokens = $account.CacheTokens
+        TotalTokens = $account.TotalTokens
+        Account = $account
+        Diagnostics = @($Snapshot.Diagnostics)
+        UpdatedAt = $Snapshot.UpdatedAt
+        FetchedAt = $Snapshot.RetrievedAt
+        Message = $Snapshot.Message
+        Detail = $Snapshot.Detail
+        IsStale = [bool]$Snapshot.IsStale
+    }
+}
+
+function Invoke-CodexProviderSwitcherUsageJson {
+    $executable = Get-CodexProviderSwitcherExecutable
+    if ([string]::IsNullOrWhiteSpace($executable)) { return $null }
+    try {
+        $json = (& $executable '--usage-json' 2>$null | Out-String).Trim()
+        if ([string]::IsNullOrWhiteSpace($json)) { return $null }
+        return Convert-CodexProviderSwitcherSnapshot -Snapshot ($json | ConvertFrom-Json)
+    }
+    catch { return $null }
+}
+
 function Get-OpenCodeUsageSnapshot {
     param(
         [Parameter(Mandatory = $true)][string]$ConfigPath,
@@ -672,6 +743,9 @@ function Get-OpenCodeUsageSnapshot {
         }
         return New-UsageSnapshot -State 'auth_required' -Quotas (New-EmptyUsageQuotas) -Account (New-EmptyUsageAccount) -Diagnostics $diagnostic -Message 'Authentication required.' -Detail 'Set OPENCODE_GO_API_KEY, then click Refresh.'
     }
+
+    $cliSnapshot = Invoke-CodexProviderSwitcherUsageJson
+    if ($null -ne $cliSnapshot) { return $cliSnapshot }
 
     $usageResult = Invoke-OpenCodeUsageWithRetry -Uri $script:OpenCodeUsageEndpoint -ApiKey $apiKey -RetryCount $RetryCount -TimeoutSec $TimeoutSec
     if (-not $usageResult.Ok) {

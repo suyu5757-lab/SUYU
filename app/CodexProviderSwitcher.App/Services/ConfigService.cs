@@ -136,10 +136,16 @@ public sealed class ConfigService
     public IReadOnlyList<string> GetBackupFiles()
     {
         var directory = Path.GetDirectoryName(ConfigPath);
-        if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory)) return Array.Empty<string>();
-        return Directory.GetFiles(directory, Path.GetFileName(ConfigPath) + ".app-backup-*.bak")
-            .OrderByDescending(File.GetLastWriteTimeUtc)
-            .ToArray();
+        var files = new List<string>();
+        if (!string.IsNullOrWhiteSpace(directory) && Directory.Exists(directory))
+        {
+            files.AddRange(Directory.GetFiles(directory, Path.GetFileName(ConfigPath) + ".app-backup-*.bak"));
+        }
+        if (Directory.Exists(DataDirectory))
+        {
+            files.AddRange(Directory.GetFiles(DataDirectory, "CodexProviderSwitcher.db.backup-*"));
+        }
+        return files.OrderByDescending(File.GetLastWriteTimeUtc).ToArray();
     }
 
     public OperationResult RestoreBackup(string backupPath)
@@ -147,6 +153,18 @@ public sealed class ConfigService
         if (!File.Exists(backupPath)) return OperationResult.Fail("备份文件不存在。");
         try
         {
+            if (Path.GetFileName(backupPath).StartsWith("CodexProviderSwitcher.db.backup-", StringComparison.OrdinalIgnoreCase))
+            {
+                var target = Path.Combine(DataDirectory, "CodexProviderSwitcher.db");
+                if (File.Exists(target))
+                {
+                    var currentBackup = Path.Combine(DataDirectory, "CodexProviderSwitcher.db.backup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+                    File.Copy(target, currentBackup);
+                }
+                File.Copy(backupPath, target, true);
+                _diagnostics.Info("Usage database backup restored.");
+                return OperationResult.Ok("已恢复用量数据库备份。", target);
+            }
             var content = File.ReadAllText(backupPath);
             return WriteWithBackup(content, true, "已恢复配置备份。");
         }
