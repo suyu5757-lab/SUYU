@@ -1,0 +1,30 @@
+{
+  "name": "codex-provider-switcher",
+  "version": "0.3.0",
+  "description": "Manage Codex provider profiles, switch OpenCode Go models, and show an OpenCode-only live usage widget.",
+  "author": {
+    "name": "Local developer"
+  },
+  "keywords": [
+    "codex",
+    "provider",
+    "opencode",
+    "usage",
+    "quota",
+    "windows"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex Provider Switcher",
+    "shortDescription": "Switch Codex providers safely.",
+    "longDescription": "Create and edit Codex provider profiles, configure Base URL and API protocol, manage credential status without exposing secrets, switch OpenCode Go models, verify the active config, and show authenticated OpenCode usage only when OpenCode Go is active.",
+    "developerName": "Local developer",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Write"],
+    "defaultPrompt": [
+      "Switch Codex between OpenAI/ChatGPT and OpenCode Go.",
+      "Add or edit a Codex provider profile, Base URL, API protocol, primary OpenCode Go model, or credential environment variable.",
+      "Show OpenCode Go usage and quota status."
+    ]
+  }
+}

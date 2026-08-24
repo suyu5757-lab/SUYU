@@ -1,0 +1,28 @@
+# Build and publish output
+**/bin/
+**/obj/
+artifacts/
+dist/
+
+# Local offline toolchain and caches
+.buildtools/*
+!.buildtools/NuGet.config
+.dotnet-cli/
+
+# Local application/test state
+*.user
+*.suo
+*.log
+TestResults/
+
+# Local Codex data and credentials
+config.toml
+*.toml.bak
+backups/
+local-appdata/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp

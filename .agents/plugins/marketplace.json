@@ -1,0 +1,20 @@
+{
+  "name": "provider-switcher-local",
+  "interface": {
+    "displayName": "Local Provider Tools"
+  },
+  "plugins": [
+    {
+      "name": "codex-provider-switcher",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex-provider-switcher"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

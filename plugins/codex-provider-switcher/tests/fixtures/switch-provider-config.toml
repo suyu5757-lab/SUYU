@@ -1,0 +1,13 @@
+model = "gpt-5.6-sol"
+model_provider = "openai"
+model_reasoning_effort = "max"
+
+[model_providers.local_backup]
+name = "Local Backup"
+base_url = "http://127.0.0.1:4096/v1"
+wire_api = "responses"
+
+[model_providers.local_responses]
+name = "Local Responses"
+base_url = "http://127.0.0.1:4097/v1"
+wire_api = "responses"

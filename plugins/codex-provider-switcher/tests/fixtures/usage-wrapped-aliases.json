@@ -1,0 +1,20 @@
+{
+  "data": {
+    "quotas": {
+      "five_hour": {
+        "used": 25,
+        "limit": 100,
+        "reset_at": "2026-08-19T06:00:00Z"
+      },
+      "weekly_usage": {
+        "remaining": 30,
+        "limit": 100,
+        "resetTime": "2026-08-25T06:00:00Z"
+      },
+      "monthly_usage": {
+        "usagePercent": 6.25,
+        "reset_time": "2026-09-01T06:00:00Z"
+      }
+    }
+  }
+}
