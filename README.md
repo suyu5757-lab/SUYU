@@ -18,7 +18,7 @@ CodexProviderSwitcher-1.0.0-win-x64-Setup.exe
 %LOCALAPPDATA%\Programs\Codex Provider Switcher
 ```
 
-安装后可以从开始菜单启动，也可以选择创建桌面快捷方式。卸载时默认只删除程序文件，不删除 Codex 配置、备份、用户环境变量或 Windows Credential Manager 中的凭据。
+安装后可以从开始菜单启动，也可以选择创建桌面快捷方式。安装时若检测到已安装的旧版本，会静默自动卸载旧版（`/SILENT /SUPPRESSMSGBOXES /NORESTART`，仅删除程序目录，不触碰用户数据）；卸载时默认也只删除程序文件，不删除 Codex 配置、备份、用户环境变量或 Windows Credential Manager 中的凭据。
 
 ## 主要功能
 
@@ -41,7 +41,7 @@ CodexProviderSwitcher-1.0.0-win-x64-Setup.exe
 - 写入配置时使用临时文件并在修改前创建备份。
 - API Key 不写入 `config.toml`、项目文件、命令行参数或日志。
 - 日志会对疑似敏感内容进行脱敏。
-- 卸载和升级不会主动删除用户配置和凭据。
+- 卸载和升级不会主动删除用户配置和凭据；新版安装包会在启动向导前静默卸载已安装的旧版（仅删 `%LOCALAPPDATA%\Programs\Codex Provider Switcher` 程序文件）。
 
 建议将凭据保存为用户环境变量，例如：
 
@@ -121,4 +121,4 @@ scripts\Build-Release.ps1             发布构建脚本
 
 ## 发布说明
 
-当前版本为 `1.0.0`，目标平台为 Windows x64。升级采用手动覆盖安装，不会主动删除用户配置和凭据；当前暂不包含在线更新服务和代码签名。
+当前版本为 `1.0.0`，目标平台为 Windows x64。升级无需手动卸载，安装器启动时会自动静默清理旧版程序文件（保留配置、备份与凭据），实现覆盖式更新；当前暂不包含在线更新服务和代码签名。
